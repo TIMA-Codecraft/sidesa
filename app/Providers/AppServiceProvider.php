@@ -90,8 +90,8 @@ class AppServiceProvider extends ServiceProvider
             Cache::forget('menus.public_header');
         };
 
+        // Menu tidak menggunakan SoftDeletes, jadi tidak ada event 'restored'.
         \App\Models\Menu::saved($invalidateMenus);
         \App\Models\Menu::deleted($invalidateMenus);
-        \App\Models\Menu::restored($invalidateMenus);
     }
 }
