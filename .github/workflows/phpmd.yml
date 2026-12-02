@@ -47,7 +47,10 @@ jobs:
           tools: phpmd
 
       - name: Run PHPMD
-        run: phpmd . github codesize --reportfile phpmd-results.sarif
+        run: phpmd app,config,database,routes github phpmd.xml \
+            --reportfile phpmd-results.sarif \
+            --suffixes php \
+            --exclude vendor,node_modules,docs,tests,storage,public,resources
         continue-on-error: true
 
       - name: Upload analysis results to GitHub
