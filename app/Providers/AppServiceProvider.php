@@ -9,7 +9,6 @@ use App\Models\PublicDocument;
 use App\Models\Setting;
 use App\Services\SitemapService;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -55,16 +54,11 @@ class AppServiceProvider extends ServiceProvider
     {
         // Inisialisasi Zona Waktu Indonesia secara dinamis dari Pengaturan Desa jika sistem sudah diinstal
         if (\App\Services\InstallerService::isInstalled()) {
-            try {
-                if (Schema::hasTable('settings')) {
-                    $timezone = (string) Setting::get('timezone', config('app.timezone', 'Asia/Jakarta'));
-                    if (in_array($timezone, ['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura', 'Asia/Pontianak'], true)) {
-                        date_default_timezone_set($timezone);
-                        config(['app.timezone' => $timezone]);
-                    }
-                }
-            } catch (\Throwable $e) {
-                // Fallback jika database belum siap / belum di-migrate
+            // Setting::get sudah dilapisi cache; tidak perlu query Schema terpisah
+            $timezone = (string) Setting::get('timezone', config('app.timezone', 'Asia/Jakarta'));
+            if (in_array($timezone, ['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura', 'Asia/Pontianak'], true)) {
+                date_default_timezone_set($timezone);
+                config(['app.timezone' => $timezone]);
             }
         }
 
@@ -90,5 +84,14 @@ class AppServiceProvider extends ServiceProvider
 
         Content::restored($invalidate);
         PublicDocument::restored($invalidate);
+
+        // Bersihkan cache navigasi header publik setiap kali menu berubah.
+        $invalidateMenus = static function (): void {
+            Cache::forget('menus.public_header');
+        };
+
+        // Menu tidak menggunakan SoftDeletes, jadi tidak ada event 'restored'.
+        \App\Models\Menu::saved($invalidateMenus);
+        \App\Models\Menu::deleted($invalidateMenus);
     }
 }
