@@ -244,10 +244,16 @@ if (! function_exists('village_logo_base64')) {
      */
     function village_logo_base64(): ?string
     {
-        static $cached = false;
+        // Cache in-request, di-key pada nilai setting agar perubahan logo
+        // (misal. dari test/admin saat proses masih hidup) tidak mengembalikan
+        // hasil basi dari pemanggilan sebelumnya.
+        static $cacheKey = null;
         static $cachedValue = null;
 
-        if ($cached) {
+        $logoSetting = \App\Models\Setting::get('village_logo');
+        $logoSettingStr = (string) $logoSetting;
+
+        if ($cacheKey === $logoSettingStr && $cacheKey !== null) {
             return $cachedValue;
         }
 
@@ -269,7 +275,7 @@ if (! function_exists('village_logo_base64')) {
             }
         }
 
-        $cached = true;
+        $cacheKey = $logoSettingStr;
 
         return $cachedValue = $result;
     }
