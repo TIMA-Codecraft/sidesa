@@ -1,25 +1,4 @@
 @php
-    $isAdminOrCitizen = request()->is('admin*') || request()->is('warga*');
-    $theme = $isAdminOrCitizen ? 'admin' : active_theme();
-
-    $accent = match ($theme) {
-        'emerald' => [
-            'active' => 'bg-emerald-600 text-white border-emerald-600 shadow-sm',
-            'hover' => 'hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200',
-            'focus' => 'focus:ring-emerald-500/30 focus:border-emerald-500',
-        ],
-        'default' => [
-            'active' => 'bg-sky-600 text-white border-sky-600 shadow-sm',
-            'hover' => 'hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200',
-            'focus' => 'focus:ring-sky-500/30 focus:border-sky-500',
-        ],
-        default => [
-            'active' => 'bg-blue-600 text-white border-blue-600 shadow-sm',
-            'hover' => 'hover:bg-slate-50 hover:text-blue-600 hover:border-slate-300',
-            'focus' => 'focus:ring-blue-500/30 focus:border-blue-500',
-        ],
-    };
-
     $perPageOptions = $paginationPerPageOptions ?? [10, 15, 25, 50, 100];
     if (! in_array($paginator->perPage(), $perPageOptions, true)) {
         $perPageOptions[] = $paginator->perPage();
@@ -29,10 +8,8 @@
     $selectId = 'per-page-' . $paginator->getPageName();
 
     // Batasi jumlah tombol halaman yang tampil agar tetap ringkas dan tidak melebar
-    // Maksimal 7 tombol saat total halaman <= 7; jika > 7 tampilkan pola ringkas dengan "..."
     $currentPage = $paginator->currentPage();
     $lastPage = $paginator->lastPage();
-    $compactElements = [];
 
     if ($lastPage <= 7) {
         $compactElements = range(1, $lastPage);
@@ -81,7 +58,7 @@
                     id="{{ $selectId }}"
                     name="per_page"
                     onchange="this.form.submit()"
-                    class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs focus:outline-none focus:ring-2 {{ $accent['focus'] }} cursor-pointer transition"
+                    class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 cursor-pointer transition"
                 >
                     @foreach ($perPageOptions as $option)
                         <option value="{{ $option }}" @selected($paginator->perPage() === $option)>{{ $option }}</option>
@@ -100,17 +77,17 @@
                         &laquo; Sebelumnya
                     </span>
                 @else
-                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg {{ $accent['hover'] }} focus:outline-none focus:ring-2 {{ $accent['focus'] }} transition">
+                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-blue-600 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition">
                         &laquo; Sebelumnya
                     </a>
                 @endif
 
                 <span class="text-xs font-medium text-slate-500">
-                    Hal {{ $paginator->currentPage() }} / {{ $paginator->lastPage() }}
+                    Hal {{ $currentPage }} / {{ $lastPage }}
                 </span>
 
                 @if ($paginator->hasMorePages())
-                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg {{ $accent['hover'] }} focus:outline-none focus:ring-2 {{ $accent['focus'] }} transition">
+                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-blue-600 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition">
                         Berikutnya &raquo;
                     </a>
                 @else
@@ -120,10 +97,9 @@
                 @endif
             </div>
 
-            {{-- Desktop: Nomor halaman lengkap --}}
+            {{-- Desktop: Nomor halaman ringkas --}}
             <div class="hidden sm:flex sm:items-center">
                 <span class="inline-flex items-center gap-1">
-                    {{-- Tombol Sebelumnya --}}
                     @if ($paginator->onFirstPage())
                         <span aria-disabled="true" aria-label="Halaman sebelumnya">
                             <span class="inline-flex items-center justify-center w-8 h-8 text-slate-300 bg-slate-50 border border-slate-200 cursor-default rounded-lg" aria-hidden="true">
@@ -133,14 +109,13 @@
                             </span>
                         </span>
                     @else
-                        <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="inline-flex items-center justify-center w-8 h-8 text-slate-600 bg-white border border-slate-200 rounded-lg {{ $accent['hover'] }} focus:outline-none focus:ring-2 {{ $accent['focus'] }} transition" aria-label="Halaman sebelumnya">
+                        <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="inline-flex items-center justify-center w-8 h-8 text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-blue-600 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition" aria-label="Halaman sebelumnya">
                             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
                             </svg>
                         </a>
                     @endif
 
-                    {{-- Elemen Halaman (dibatasi agar ringkas) --}}
                     @foreach ($compactElements as $item)
                         @if ($item === '...')
                             <span aria-disabled="true">
@@ -148,18 +123,17 @@
                             </span>
                         @elseif ($item === $currentPage)
                             <span aria-current="page">
-                                <span class="inline-flex items-center justify-center min-w-[2rem] h-8 px-2.5 text-xs font-bold border rounded-lg cursor-default {{ $accent['active'] }}">{{ $item }}</span>
+                                <span class="inline-flex items-center justify-center min-w-[2rem] h-8 px-2.5 text-xs font-bold text-white bg-blue-600 border border-blue-600 shadow-sm rounded-lg cursor-default">{{ $item }}</span>
                             </span>
                         @else
-                            <a href="{{ $paginator->url($item) }}" class="inline-flex items-center justify-center min-w-[2rem] h-8 px-2.5 text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg {{ $accent['hover'] }} focus:outline-none focus:ring-2 {{ $accent['focus'] }} transition" aria-label="Ke halaman {{ $item }}">
+                            <a href="{{ $paginator->url($item) }}" class="inline-flex items-center justify-center min-w-[2rem] h-8 px-2.5 text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-blue-600 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition" aria-label="Ke halaman {{ $item }}">
                                 {{ $item }}
                             </a>
                         @endif
                     @endforeach
 
-                    {{-- Tombol Berikutnya --}}
                     @if ($paginator->hasMorePages())
-                        <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="inline-flex items-center justify-center w-8 h-8 text-slate-600 bg-white border border-slate-200 rounded-lg {{ $accent['hover'] }} focus:outline-none focus:ring-2 {{ $accent['focus'] }} transition" aria-label="Halaman berikutnya">
+                        <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="inline-flex items-center justify-center w-8 h-8 text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-blue-600 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition" aria-label="Halaman berikutnya">
                             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
                             </svg>

@@ -27,7 +27,7 @@
 
     @if($galleries->total() > 0)
         <div class="mt-12">
-            {{ $galleries->links() }}
+            {{ $galleries->links('themes.default.partials.pagination') }}
         </div>
     @endif
 </div>

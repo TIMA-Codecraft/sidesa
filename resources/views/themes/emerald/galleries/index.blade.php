@@ -31,7 +31,7 @@
 
     @if($galleries->total() > 0)
         <div class="mt-12">
-            {{ $galleries->links() }}
+            {{ $galleries->links('themes.emerald.partials.pagination') }}
         </div>
     @endif
 </div>

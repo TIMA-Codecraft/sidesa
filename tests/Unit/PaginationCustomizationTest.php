@@ -160,4 +160,36 @@ class PaginationCustomizationTest extends TestCase
         $this->assertStringNotContainsString('aria-label="Ke halaman 16"', $endHtml);
         $this->assertSame(1, substr_count($endHtml, '&hellip;'));
     }
+
+    public function test_core_pagination_is_decoupled_and_each_theme_renders_its_own_partial(): void
+    {
+        $coreSource = file_get_contents(resource_path('views/vendor/pagination/tailwind.blade.php'));
+        $this->assertIsString($coreSource);
+        $this->assertStringNotContainsString('active_theme', $coreSource);
+        $this->assertStringNotContainsString('emerald', $coreSource);
+
+        $request = Request::create('/berita?q=desa&page=2&per_page=9', 'GET');
+        $this->app->instance('request', $request);
+        View::share('paginationPerPageOptions', [9, 18, 27, 36]);
+
+        $paginator = new LengthAwarePaginator(
+            items: range(10, 18),
+            total: 90,
+            perPage: 9,
+            currentPage: 2,
+            options: ['path' => '/berita']
+        );
+
+        $defaultHtml = (string) $paginator->links('themes.default.partials.pagination');
+        $this->assertStringNotContainsString('dark:', $defaultHtml);
+        $this->assertStringContainsString('bg-sky-600', $defaultHtml);
+        $this->assertStringContainsString('name="per_page"', $defaultHtml);
+        $this->assertStringContainsString('name="q" value="desa"', $defaultHtml);
+
+        $emeraldHtml = (string) $paginator->links('themes.emerald.partials.pagination');
+        $this->assertStringNotContainsString('dark:', $emeraldHtml);
+        $this->assertStringContainsString('from-emerald-600', $emeraldHtml);
+        $this->assertStringContainsString('name="per_page"', $emeraldHtml);
+        $this->assertStringContainsString('name="q" value="desa"', $emeraldHtml);
+    }
 }

@@ -100,7 +100,7 @@
 
     <!-- Pagination -->
     <div class="pt-4">
-        {{ $documents->links() }}
+        {{ $documents->links('themes.default.partials.pagination') }}
     </div>
 </div>
 @endsection
