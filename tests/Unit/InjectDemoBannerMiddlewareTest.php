@@ -45,6 +45,9 @@ class InjectDemoBannerMiddlewareTest extends TestCase
         $this->assertStringContainsString('admin@sidesa.timacodecraft.com', $content);
         $this->assertStringContainsString('https://sidesa-7ch.pages.dev', $content);
         $this->assertStringContainsString('Mode Demo Publik', $content);
+        $this->assertStringContainsString('data-sdb-toggle="minimize"', $content);
+        $this->assertStringContainsString('data-sdb-toggle="expand"', $content);
+        $this->assertStringContainsString('sidesa_demo_banner_minimized', $content);
         $this->assertStringContainsString('</body>', $content);
     }
 
@@ -62,5 +65,38 @@ class InjectDemoBannerMiddlewareTest extends TestCase
         });
 
         $this->assertStringNotContainsString('sidesa-demo-badge', (string) $response->getContent());
+    }
+
+    public function test_displays_custom_reset_days_and_time_from_config(): void
+    {
+        config([
+            'app.demo_mode' => true,
+            'app.demo_reset_days' => 2,
+            'app.demo_reset_time' => '03:30',
+            'app.timezone' => 'Asia/Jakarta',
+        ]);
+
+        $middleware = new InjectDemoBanner;
+        $response = $middleware->handle(Request::create('/', 'GET'), function () {
+            return new Response('<html><body><h1>Halo</h1></body></html>', 200, [
+                'Content-Type' => 'text/html',
+            ]);
+        });
+
+        $this->assertStringContainsString('Reset 2 hari • 03:30 WIB', (string) $response->getContent());
+
+        // Fallback saat format jam tidak valid & 1 hari
+        config([
+            'app.demo_reset_days' => 0,
+            'app.demo_reset_time' => 'invalid',
+        ]);
+
+        $fallbackResponse = $middleware->handle(Request::create('/', 'GET'), function () {
+            return new Response('<html><body><h1>Halo</h1></body></html>', 200, [
+                'Content-Type' => 'text/html',
+            ]);
+        });
+
+        $this->assertStringContainsString('Reset 00:00 WIB', (string) $fallbackResponse->getContent());
     }
 }
