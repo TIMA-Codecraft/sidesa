@@ -68,6 +68,8 @@ return [
     */
 
     'demo_mode' => (bool) env('APP_DEMO_MODE', false),
+    'demo_reset_days' => max(1, (int) env('APP_DEMO_RESET_DAYS', 1)),
+    'demo_reset_time' => (string) env('APP_DEMO_RESET_TIME', '00:00'),
 
     /*
     |--------------------------------------------------------------------------
