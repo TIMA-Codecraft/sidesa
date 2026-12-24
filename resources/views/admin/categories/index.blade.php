@@ -155,7 +155,7 @@
                     </table>
                 </div>
 
-                @if($categories->hasPages())
+                @if($categories->total() > 0)
                     <div class="p-4 border-t border-slate-200">
                         {{ $categories->links() }}
                     </div>

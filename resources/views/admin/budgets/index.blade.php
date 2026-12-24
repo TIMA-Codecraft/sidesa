@@ -166,7 +166,7 @@
                 @endforelse
             </div>
 
-            @if($budgets->hasPages())
+            @if($budgets->total() > 0)
                 <div class="p-4 bg-white rounded-2xl border border-slate-200">
                     {{ $budgets->links() }}
                 </div>

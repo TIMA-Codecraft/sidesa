@@ -62,7 +62,7 @@ class PpidController extends Controller
             ->documentType($documentType)
             ->year($year)
             ->latest('published_at')
-            ->paginate(12)
+            ->paginate($this->resolvePerPage($request, 12, [12, 24, 36, 48]))
             ->withQueryString();
 
         $years = PublicDocument::published()

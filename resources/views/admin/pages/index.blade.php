@@ -105,7 +105,7 @@
             </table>
         </div>
 
-        @if($pages->hasPages())
+        @if($pages->total() > 0)
             <div class="p-4 border-t border-slate-200">
                 {{ $pages->links() }}
             </div>

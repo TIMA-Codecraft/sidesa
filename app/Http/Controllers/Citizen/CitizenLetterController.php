@@ -30,7 +30,8 @@ class CitizenLetterController extends Controller
         $requests = LetterRequest::with(['template', 'resident'])
             ->where('user_id', $request->user()->id)
             ->orderByDesc('id')
-            ->paginate(10);
+            ->paginate($this->resolvePerPage($request, 10))
+            ->withQueryString();
 
         return view('citizen.letters.index', compact('requests'));
     }

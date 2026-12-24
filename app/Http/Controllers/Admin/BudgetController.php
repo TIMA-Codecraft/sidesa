@@ -16,11 +16,13 @@ class BudgetController extends Controller
     /**
      * Tampilkan daftar tahun anggaran APBDes.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
+        $perPage = $this->resolvePerPage($request, 10);
         $budgets = Budget::with('items')
             ->orderByDesc('year')
-            ->paginate(10);
+            ->paginate($perPage)
+            ->withQueryString();
 
         return view('admin.budgets.index', compact('budgets'));
     }

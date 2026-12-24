@@ -36,7 +36,7 @@ class ResidentMutationController extends Controller
                 });
             })
             ->latest('date')
-            ->paginate(15)
+            ->paginate($this->resolvePerPage($request, 15))
             ->withQueryString();
 
         return view('admin.mutations.index', compact('mutations', 'type', 'keyword'));

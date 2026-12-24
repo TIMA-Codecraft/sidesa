@@ -42,7 +42,8 @@ class AuditLogController extends Controller
             });
         }
 
-        $auditLogs = $query->paginate(20)->withQueryString();
+        $perPage = $this->resolvePerPage($request, 20, [10, 20, 50, 100]);
+        $auditLogs = $query->paginate($perPage)->withQueryString();
 
         $entityTypes = AuditLog::select('entity_type')
             ->distinct()

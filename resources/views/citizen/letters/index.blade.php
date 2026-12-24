@@ -91,7 +91,7 @@
             </table>
         </div>
 
-        @if($requests->hasPages())
+        @if($requests->total() > 0)
             <div class="p-4 border-t border-slate-100 bg-slate-50">
                 {{ $requests->links() }}
             </div>

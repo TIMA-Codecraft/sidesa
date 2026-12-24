@@ -189,7 +189,7 @@
                 @endforelse
             </div>
 
-            @if($galleries->hasPages())
+            @if($galleries->total() > 0)
                 <div class="p-4 bg-white rounded-2xl border border-slate-200">
                     {{ $galleries->links() }}
                 </div>

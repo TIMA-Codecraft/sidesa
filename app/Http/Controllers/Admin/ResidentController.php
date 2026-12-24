@@ -48,8 +48,9 @@ class ResidentController extends Controller
             }
         }
 
+        $perPage = $this->resolvePerPage($request, 15);
         $residents = $query->latest()
-            ->paginate(15)
+            ->paginate($perPage)
             ->withQueryString();
 
         return view('admin.residents.index', compact('residents', 'keyword', 'gender', 'status', 'scopedRt', 'scopedRw'));

@@ -7,20 +7,23 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Content;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 
 class GalleryController extends Controller
 {
     /**
      * Tampilkan daftar album galeri foto desa untuk publik.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
+        $perPage = $this->resolvePerPage($request, 12, [12, 24, 36, 48]);
         $galleries = Content::galleries()
             ->published()
             ->withCount('photos')
             ->with(['author', 'photos'])
             ->orderByDesc('published_at')
-            ->paginate(12);
+            ->paginate($perPage)
+            ->withQueryString();
 
         return theme_view('galleries.index', compact('galleries'));
     }

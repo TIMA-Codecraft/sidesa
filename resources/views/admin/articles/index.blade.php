@@ -179,7 +179,7 @@
             </table>
         </div>
 
-        @if($articles->hasPages())
+        @if($articles->total() > 0)
             <div class="p-4 border-t border-slate-200">
                 {{ $articles->links() }}
             </div>

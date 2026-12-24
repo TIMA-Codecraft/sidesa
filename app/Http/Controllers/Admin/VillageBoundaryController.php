@@ -17,7 +17,8 @@ class VillageBoundaryController extends Controller
      */
     public function index(Request $request): View
     {
-        $boundaries = VillageBoundary::latest()->paginate(10);
+        $perPage = $this->resolvePerPage($request, 10);
+        $boundaries = VillageBoundary::latest()->paginate($perPage)->withQueryString();
         $allBoundaries = VillageBoundary::all();
         $editId = $request->query('edit');
         $editingBoundary = $editId ? VillageBoundary::find($editId) : null;
