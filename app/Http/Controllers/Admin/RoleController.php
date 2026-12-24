@@ -37,7 +37,7 @@ class RoleController extends Controller
             };
         });
 
-        return view('admin.roles.index', compact('roles', 'permissions', 'groupedPermissions'));
+        return view('admin.roles.index', ['roles' => $roles, 'permissions' => $permissions, 'groupedPermissions' => $groupedPermissions]);
     }
 
     /**
@@ -63,7 +63,7 @@ class RoleController extends Controller
             };
         });
 
-        return view('admin.roles.show', compact('role', 'groupedPermissions'));
+        return view('admin.roles.show', ['role' => $role, 'groupedPermissions' => $groupedPermissions]);
     }
 
     /**
@@ -86,7 +86,7 @@ class RoleController extends Controller
 
         $role->permissions()->sync($permissionIds);
 
-        return redirect()->route('admin.roles.index')
+        return to_route('admin.roles.index')
             ->with('success', "Hak akses untuk role {$role->label} berhasil diperbarui.");
     }
 }

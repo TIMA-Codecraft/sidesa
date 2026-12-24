@@ -38,9 +38,9 @@ class SiteSettingManagementTest extends TestCase
         $response = $this->actingAs($this->superadmin)->get('/admin/settings');
 
         $response->assertStatus(200);
-        $response->assertSee('Pengaturan Situs &amp; Profil Desa', false);
+        $response->assertSeeHtml('Pengaturan Situs &amp; Profil Desa');
         $response->assertSee('Nama Resmi Desa');
-        $response->assertSee('Pemerintahan &amp; Batas Administrasi Wilayah', false);
+        $response->assertSeeHtml('Pemerintahan &amp; Batas Administrasi Wilayah');
         $response->assertSee('Desa Sukamaju');
     }
 
@@ -52,7 +52,7 @@ class SiteSettingManagementTest extends TestCase
         $response = $this->actingAs($this->kades)->get('/admin/settings');
 
         $response->assertStatus(200);
-        $response->assertSee('Pengaturan Situs &amp; Profil Desa', false);
+        $response->assertSeeHtml('Pengaturan Situs &amp; Profil Desa');
     }
 
     /**

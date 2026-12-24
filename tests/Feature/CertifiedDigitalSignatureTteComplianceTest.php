@@ -45,8 +45,8 @@ class CertifiedDigitalSignatureTteComplianceTest extends TestCase
         $this->residentWarga = Resident::where('nik', '3201011508900001')->firstOrFail();
         $this->sktmTemplate = LetterTemplate::where('code', 'SKTM')->firstOrFail();
 
-        $this->tteService = app(TteService::class);
-        $this->letterService = app(LetterService::class);
+        $this->tteService = resolve(TteService::class);
+        $this->letterService = resolve(LetterService::class);
     }
 
     /**
@@ -139,7 +139,7 @@ class CertifiedDigitalSignatureTteComplianceTest extends TestCase
 
         $response = $this->get("/verify/letter/{$approvedLetter->qr_token}");
         $response->assertStatus(200);
-        $response->assertSee('DOKUMEN SAH &amp; TERVERIFIKASI', false);
+        $response->assertSeeHtml('DOKUMEN SAH &amp; TERVERIFIKASI');
         $response->assertSee('TTE TERSERTIFIKASI (BSrE BSSN)');
         $response->assertSee('Balai Sertifikasi Elektronik (BSrE)');
         $response->assertSee('UU No. 1/2024');
@@ -167,7 +167,7 @@ class CertifiedDigitalSignatureTteComplianceTest extends TestCase
         $approvedLetter = $letterRequest->fresh();
 
         // Simulasi kejahatan siber: Isi surat dimodifikasi di database secara ilegal (Tampering)
-        $approvedLetter->final_content = $approvedLetter->final_content.' [TAMBAHAN TEKS PALSU TANPA IZIN]';
+        $approvedLetter->final_content .= ' [TAMBAHAN TEKS PALSU TANPA IZIN]';
         $approvedLetter->save();
 
         // Buka halaman verifikasi

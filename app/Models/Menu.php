@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\Auditable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -27,13 +28,6 @@ class Menu extends Model
         'target',
         'sort_order',
         'is_active',
-    ];
-
-    protected $casts = [
-        'is_active' => 'boolean',
-        'sort_order' => 'integer',
-        'page_id' => 'integer',
-        'parent_id' => 'integer',
     ];
 
     /**
@@ -63,7 +57,8 @@ class Menu extends Model
     /**
      * Scope menu header.
      */
-    public function scopeHeader(Builder $query): Builder
+    #[Scope]
+    protected function header(Builder $query): Builder
     {
         return $query->where('location', 'header');
     }
@@ -71,7 +66,8 @@ class Menu extends Model
     /**
      * Scope menu footer.
      */
-    public function scopeFooter(Builder $query): Builder
+    #[Scope]
+    protected function footer(Builder $query): Builder
     {
         return $query->where('location', 'footer');
     }
@@ -79,7 +75,8 @@ class Menu extends Model
     /**
      * Scope menu level teratas (tanpa parent).
      */
-    public function scopeRoot(Builder $query): Builder
+    #[Scope]
+    protected function root(Builder $query): Builder
     {
         return $query->whereNull('parent_id');
     }
@@ -87,7 +84,8 @@ class Menu extends Model
     /**
      * Scope menu aktif.
      */
-    public function scopeActive(Builder $query): Builder
+    #[Scope]
+    protected function active(Builder $query): Builder
     {
         return $query->where('is_active', true);
     }
@@ -95,7 +93,7 @@ class Menu extends Model
     /**
      * Helper URL tujuan yang teresolusi secara dinamis.
      */
-    public function getResolvedUrlAttribute(): string
+    protected function getResolvedUrlAttribute(): string
     {
         if ($this->type === 'page' && $this->page) {
             return url('/halaman/'.$this->page->slug);
@@ -125,5 +123,15 @@ class Menu extends Model
         }
 
         return $currentUrl === $menuUrl;
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+            'sort_order' => 'integer',
+            'page_id' => 'integer',
+            'parent_id' => 'integer',
+        ];
     }
 }

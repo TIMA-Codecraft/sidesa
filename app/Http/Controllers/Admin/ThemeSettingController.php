@@ -31,11 +31,11 @@ class ThemeSettingController extends Controller
             }
         }
 
-        if (empty($availableThemes)) {
+        if ($availableThemes === []) {
             $availableThemes['default'] = $this->themeMetadata('default', $themesPath.'/default');
         }
 
-        return view('admin.themes.index', compact('availableThemes', 'activeTheme'));
+        return view('admin.themes.index', ['availableThemes' => $availableThemes, 'activeTheme' => $activeTheme]);
     }
 
     /**
@@ -87,13 +87,13 @@ class ThemeSettingController extends Controller
         $themePath = resource_path("views/themes/{$themeFolder}");
 
         if (! File::isDirectory($themePath)) {
-            return redirect()->route('admin.themes.index')
+            return to_route('admin.themes.index')
                 ->with('error', "Folder tema '{$themeFolder}' tidak ditemukan di sistem.");
         }
 
         Setting::set('active_theme', $themeFolder, 'appearance', 'Tema aktif portal publik');
 
-        return redirect()->route('admin.themes.index')
+        return to_route('admin.themes.index')
             ->with('success', "Tema portal publik berhasil diubah ke '{$themeFolder}'.");
     }
 }

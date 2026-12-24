@@ -13,7 +13,7 @@ class EnsureUserHasRole
     /**
      * Handle an incoming request.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
@@ -26,13 +26,13 @@ class EnsureUserHasRole
         if (! $user->is_active) {
             auth()->logout();
 
-            return redirect()->route('login')->withErrors([
+            return to_route('login')->withErrors([
                 'email' => 'Akun Anda dinonaktifkan. Silakan hubungi administrator.',
             ]);
         }
 
         // Cek apakah user memiliki salah satu dari role yang diizinkan
-        if (! empty($roles) && ! $user->hasRole($roles)) {
+        if ($roles !== [] && ! $user->hasRole($roles)) {
             abort(403, 'Akses ditolak. Anda tidak memiliki hak akses yang memadai untuk membuka halaman ini.');
         }
 

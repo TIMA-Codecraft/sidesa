@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('contents', function (Blueprint $table) {
+        Schema::table('contents', function (Blueprint $table): void {
             $table->unique(['tenant_type', 'tenant_id', 'type', 'slug'], 'uk_tenant_slug');
         });
     }
@@ -23,7 +23,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('contents', function (Blueprint $table) {
+        Schema::table('contents', function (Blueprint $table): void {
             $table->dropUnique('uk_tenant_slug');
         });
     }

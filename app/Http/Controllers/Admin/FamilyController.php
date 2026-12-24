@@ -50,7 +50,7 @@ class FamilyController extends Controller
 
         $hamlets = Family::select('hamlet')->whereNotNull('hamlet')->distinct()->pluck('hamlet');
 
-        return view('admin.families.index', compact('families', 'hamlets', 'keyword', 'hamlet', 'scopedRt', 'scopedRw'));
+        return view('admin.families.index', ['families' => $families, 'hamlets' => $hamlets, 'keyword' => $keyword, 'hamlet' => $hamlet, 'scopedRt' => $scopedRt, 'scopedRw' => $scopedRw]);
     }
 
     /**
@@ -86,7 +86,7 @@ class FamilyController extends Controller
 
         $family = Family::create($validated);
 
-        return redirect()->route('admin.families.show', $family)
+        return to_route('admin.families.show', $family)
             ->with('success', 'Kartu Keluarga baru berhasil didaftarkan. Anda dapat menambahkan anggota keluarga di bawah.');
     }
 
@@ -121,7 +121,7 @@ class FamilyController extends Controller
             'kk_masked' => $family->masked_family_card_number,
         ]);
 
-        return view('admin.families.show', compact('family'));
+        return view('admin.families.show', ['family' => $family]);
     }
 
     /**
@@ -139,7 +139,7 @@ class FamilyController extends Controller
 
         $family->load('members');
 
-        return view('admin.families.edit', compact('family'));
+        return view('admin.families.edit', ['family' => $family]);
     }
 
     /**
@@ -166,7 +166,7 @@ class FamilyController extends Controller
 
         $family->update($validated);
 
-        return redirect()->route('admin.families.show', $family)
+        return to_route('admin.families.show', $family)
             ->with('success', 'Data Kartu Keluarga berhasil diperbarui.');
     }
 
@@ -179,7 +179,7 @@ class FamilyController extends Controller
         $family->members()->update(['family_id' => null]);
         $family->delete();
 
-        return redirect()->route('admin.families.index')
+        return to_route('admin.families.index')
             ->with('success', 'Data Kartu Keluarga berhasil dihapus.');
     }
 

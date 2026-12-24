@@ -29,16 +29,11 @@ class VillageBoundary extends Model
         'description',
     ];
 
-    protected $casts = [
-        'coordinates' => 'array',
-        'area_hectares' => 'float',
-    ];
-
     protected $appends = [
         'type_label',
     ];
 
-    public function getTypeLabelAttribute(): string
+    protected function getTypeLabelAttribute(): string
     {
         return match ($this->type) {
             self::TYPE_VILLAGE => 'Batas Desa',
@@ -47,5 +42,13 @@ class VillageBoundary extends Model
             self::TYPE_RT => 'Wilayah RT',
             default => ucfirst($this->type),
         };
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'coordinates' => 'array',
+            'area_hectares' => 'float',
+        ];
     }
 }

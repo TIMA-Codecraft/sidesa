@@ -27,7 +27,7 @@ class InstallerController extends Controller
         $requirements = $this->installerService->checkRequirements();
         $permissions = $this->installerService->checkPermissions();
 
-        return view('installer.index', compact('requirements', 'permissions'));
+        return view('installer.index', ['requirements' => $requirements, 'permissions' => $permissions]);
     }
 
     /**
@@ -39,7 +39,7 @@ class InstallerController extends Controller
         $permissions = $this->installerService->checkPermissions();
 
         if (! $requirements['all_passed'] || ! $permissions['all_passed']) {
-            return redirect()->route('installer.index')
+            return to_route('installer.index')
                 ->with('error', 'Harap lengkapi semua persyaratan sistem dan izin berkas sebelum melanjutkan.');
         }
 
@@ -51,7 +51,7 @@ class InstallerController extends Controller
             'password' => env('DB_PASSWORD', ''),
         ]);
 
-        return view('installer.database', compact('dbConfig'));
+        return view('installer.database', ['dbConfig' => $dbConfig]);
     }
 
     /**
@@ -81,7 +81,7 @@ class InstallerController extends Controller
 
         session(['installer_db' => $validated]);
 
-        return redirect()->route('installer.setup')
+        return to_route('installer.setup')
             ->with('success', 'Koneksi ke basis data terverifikasi dengan sukses! Silakan lanjutkan konfigurasi instansi desa dan administrator.');
     }
 
@@ -94,13 +94,13 @@ class InstallerController extends Controller
     public function setup(): View|RedirectResponse
     {
         if (! session()->has('installer_db')) {
-            return redirect()->route('installer.database')
+            return to_route('installer.database')
                 ->with('warning', 'Silakan konfigurasikan koneksi basis data terlebih dahulu.');
         }
 
         $provinces = $this->wilayahService->getProvinces();
 
-        return view('installer.setup', compact('provinces'));
+        return view('installer.setup', ['provinces' => $provinces]);
     }
 
     /**
@@ -109,7 +109,7 @@ class InstallerController extends Controller
     public function process(Request $request): RedirectResponse
     {
         if (! session()->has('installer_db')) {
-            return redirect()->route('installer.database')
+            return to_route('installer.database')
                 ->with('error', 'Sesi konfigurasi basis data telah kedaluwarsa. Silakan masukkan kembali.');
         }
 
@@ -151,7 +151,7 @@ class InstallerController extends Controller
 
         session()->forget('installer_db');
 
-        return redirect()->route('installer.completed');
+        return to_route('installer.completed');
     }
 
     /**
@@ -161,7 +161,7 @@ class InstallerController extends Controller
     {
         $info = session('installer_completed');
 
-        return view('installer.completed', compact('info'));
+        return view('installer.completed', ['info' => $info]);
     }
 
     /**

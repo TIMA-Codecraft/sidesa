@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('audit_logs', function (Blueprint $table) {
+        Schema::create('audit_logs', function (Blueprint $table): void {
             $table->id();
             $table->string('event_name', 100)->comment('Nama Peristiwa Audit (cth: ResidentCreated, FamilyUpdated)');
             $table->string('entity_type', 50)->comment('Tipe Entitas (cth: resident, family, user)');

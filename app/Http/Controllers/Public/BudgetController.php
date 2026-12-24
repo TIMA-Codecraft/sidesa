@@ -47,6 +47,6 @@ class BudgetController extends Controller
             ],
         ];
 
-        return theme_view('budgets.index', compact('budgets', 'budget', 'selectedYear', 'chartData'));
+        return theme_view('budgets.index', ['budgets' => $budgets, 'budget' => $budget, 'selectedYear' => $selectedYear, 'chartData' => $chartData]);
     }
 }

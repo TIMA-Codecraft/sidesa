@@ -53,7 +53,7 @@ class ResidentController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
-        return view('admin.residents.index', compact('residents', 'keyword', 'gender', 'status', 'scopedRt', 'scopedRw'));
+        return view('admin.residents.index', ['residents' => $residents, 'keyword' => $keyword, 'gender' => $gender, 'status' => $status, 'scopedRt' => $scopedRt, 'scopedRw' => $scopedRw]);
     }
 
     /**
@@ -64,7 +64,7 @@ class ResidentController extends Controller
         $families = Family::select('id', 'family_card_number', 'address', 'rt', 'rw')->get();
         $selectedFamilyId = $request->input('family_id');
 
-        return view('admin.residents.create', compact('families', 'selectedFamilyId'));
+        return view('admin.residents.create', ['families' => $families, 'selectedFamilyId' => $selectedFamilyId]);
     }
 
     /**
@@ -108,11 +108,11 @@ class ResidentController extends Controller
         }
 
         if ($request->has('from_family') && $resident->family_id) {
-            return redirect()->route('admin.families.show', $resident->family_id)
+            return to_route('admin.families.show', $resident->family_id)
                 ->with('success', 'Anggota keluarga baru berhasil ditambahkan.');
         }
 
-        return redirect()->route('admin.residents.show', $resident)
+        return to_route('admin.residents.show', $resident)
             ->with('success', 'Data penduduk baru berhasil disimpan ke Buku Induk.');
     }
 
@@ -145,7 +145,7 @@ class ResidentController extends Controller
             'nik_masked' => $resident->masked_nik,
         ]);
 
-        return view('admin.residents.show', compact('resident'));
+        return view('admin.residents.show', ['resident' => $resident]);
     }
 
     /**
@@ -184,7 +184,7 @@ class ResidentController extends Controller
         $user->assignRole('warga');
         $resident->update(['user_id' => $user->id]);
 
-        return redirect()->route('admin.residents.show', $resident)
+        return to_route('admin.residents.show', $resident)
             ->with('success', "Akun Layanan Mandiri berhasil dibuat! Username: {$user->username}");
     }
 
@@ -203,7 +203,7 @@ class ResidentController extends Controller
 
         $families = Family::select('id', 'family_card_number', 'address', 'rt', 'rw')->get();
 
-        return view('admin.residents.edit', compact('resident', 'families'));
+        return view('admin.residents.edit', ['resident' => $resident, 'families' => $families]);
     }
 
     /**
@@ -242,7 +242,7 @@ class ResidentController extends Controller
             Family::where('id', $resident->family_id)->update(['head_of_family_id' => $resident->id]);
         }
 
-        return redirect()->route('admin.residents.show', $resident)
+        return to_route('admin.residents.show', $resident)
             ->with('success', 'Biodata penduduk berhasil diperbarui.');
     }
 
@@ -258,7 +258,7 @@ class ResidentController extends Controller
 
         $resident->delete();
 
-        return redirect()->route('admin.residents.index')
+        return to_route('admin.residents.index')
             ->with('success', 'Data penduduk berhasil dihapus dari sistem.');
     }
 }

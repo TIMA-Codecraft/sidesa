@@ -36,7 +36,7 @@ class PpidRequestController extends Controller
             'rejected' => InformationRequest::where('status', 'rejected')->count(),
         ];
 
-        return view('admin.ppid.requests.index', compact('requests', 'keyword', 'status', 'counts'));
+        return view('admin.ppid.requests.index', ['requests' => $requests, 'keyword' => $keyword, 'status' => $status, 'counts' => $counts]);
     }
 
     /**
@@ -46,7 +46,7 @@ class PpidRequestController extends Controller
     {
         $ppidRequest->load(['objection.responder', 'responder', 'user']);
 
-        return view('admin.ppid.requests.show', compact('ppidRequest'));
+        return view('admin.ppid.requests.show', ['ppidRequest' => $ppidRequest]);
     }
 
     /**

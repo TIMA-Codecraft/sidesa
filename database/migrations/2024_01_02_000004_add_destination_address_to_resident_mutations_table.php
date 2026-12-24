@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('resident_mutations', function (Blueprint $table) {
+        Schema::table('resident_mutations', function (Blueprint $table): void {
             $table->string('target_province', 100)->nullable()->after('reason')->comment('Provinsi Tujuan Pindah');
             $table->string('target_regency', 100)->nullable()->after('target_province')->comment('Kabupaten/Kota Tujuan Pindah');
             $table->string('target_district', 100)->nullable()->after('target_regency')->comment('Kecamatan Tujuan Pindah');
@@ -25,7 +25,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('resident_mutations', function (Blueprint $table) {
+        Schema::table('resident_mutations', function (Blueprint $table): void {
             $table->dropColumn([
                 'target_province',
                 'target_regency',

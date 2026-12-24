@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\Auditable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -33,14 +34,6 @@ class PublicDocument extends Model
         'user_id',
     ];
 
-    protected $casts = [
-        'is_published' => 'boolean',
-        'published_at' => 'datetime',
-        'year' => 'integer',
-        'download_count' => 'integer',
-        'file_size' => 'integer',
-    ];
-
     /**
      * User pembuat/pengunggah berkas dokumen.
      */
@@ -52,7 +45,8 @@ class PublicDocument extends Model
     /**
      * Scope dokumen yang telah dipublikasikan.
      */
-    public function scopePublished(Builder $query): Builder
+    #[Scope]
+    protected function published(Builder $query): Builder
     {
         return $query->where('is_published', true);
     }
@@ -60,7 +54,8 @@ class PublicDocument extends Model
     /**
      * Scope filter berdasarkan kategori KIP (berkala, setiap_saat, serta_merta).
      */
-    public function scopeCategory(Builder $query, ?string $category): Builder
+    #[Scope]
+    protected function category(Builder $query, ?string $category): Builder
     {
         if (empty($category)) {
             return $query;
@@ -72,7 +67,8 @@ class PublicDocument extends Model
     /**
      * Scope filter berdasarkan tipe dokumen (RPJMDes, RKPDes, LPPD, dll).
      */
-    public function scopeDocumentType(Builder $query, ?string $documentType): Builder
+    #[Scope]
+    protected function documentType(Builder $query, ?string $documentType): Builder
     {
         if (empty($documentType)) {
             return $query;
@@ -84,7 +80,8 @@ class PublicDocument extends Model
     /**
      * Scope filter berdasarkan tahun anggaran / penetapan.
      */
-    public function scopeYear(Builder $query, ?int $year): Builder
+    #[Scope]
+    protected function year(Builder $query, ?int $year): Builder
     {
         if (empty($year)) {
             return $query;
@@ -96,7 +93,8 @@ class PublicDocument extends Model
     /**
      * Scope pencarian kata kunci judul atau deskripsi dokumen.
      */
-    public function scopeSearch(Builder $query, ?string $keyword): Builder
+    #[Scope]
+    protected function search(Builder $query, ?string $keyword): Builder
     {
         if (empty($keyword)) {
             return $query;
@@ -111,7 +109,7 @@ class PublicDocument extends Model
     /**
      * Ukuran file yang diformat (KB, MB).
      */
-    public function getFormattedFileSizeAttribute(): string
+    protected function getFormattedFileSizeAttribute(): string
     {
         $bytes = $this->file_size ?? 0;
         if ($bytes <= 0) {
@@ -127,7 +125,7 @@ class PublicDocument extends Model
     /**
      * Label manusiawi untuk kategori KIP.
      */
-    public function getCategoryLabelAttribute(): string
+    protected function getCategoryLabelAttribute(): string
     {
         return match ($this->category) {
             'berkala' => 'Informasi Berkala',
@@ -136,5 +134,16 @@ class PublicDocument extends Model
             'dikecualikan' => 'Informasi Dikecualikan',
             default => ucfirst(str_replace('_', ' ', (string) $this->category)),
         };
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'is_published' => 'boolean',
+            'published_at' => 'datetime',
+            'year' => 'integer',
+            'download_count' => 'integer',
+            'file_size' => 'integer',
+        ];
     }
 }

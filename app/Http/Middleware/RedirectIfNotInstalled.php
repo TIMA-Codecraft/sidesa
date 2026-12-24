@@ -18,7 +18,7 @@ class RedirectIfNotInstalled
     {
         if (! InstallerService::isInstalled()) {
             if (! $request->is('install*')) {
-                return redirect()->route('installer.index');
+                return to_route('installer.index');
             }
         }
 

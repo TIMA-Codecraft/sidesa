@@ -14,3 +14,4 @@
 package.json export-ignore
 phpunit.xml export-ignore
 vite.config.js export-ignore
+rector.php export-ignore

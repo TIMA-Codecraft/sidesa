@@ -18,18 +18,16 @@ class AuditEngineServiceProvider extends ServiceProvider
     public function register(): void
     {
         // Bind AuditRepositoryInterface ke PdoAuditStorage
-        $this->app->singleton(AuditRepositoryInterface::class, function () {
+        $this->app->singleton(function (): AuditRepositoryInterface {
             $pdo = DB::connection()->getPdo();
 
             return new PdoAuditStorage($pdo, 'audit_logs');
         });
 
         // Bind AuditService
-        $this->app->singleton(AuditService::class, function ($app) {
-            return new AuditService(
-                $app->make(AuditRepositoryInterface::class)
-            );
-        });
+        $this->app->singleton(fn ($app): AuditService => new AuditService(
+            $app->make(AuditRepositoryInterface::class)
+        ));
     }
 
     /**

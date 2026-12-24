@@ -102,19 +102,12 @@ class BudgetItem extends Model
         'sort_order',
     ];
 
-    protected $casts = [
-        'budget_id' => 'integer',
-        'budgeted_amount' => 'integer',
-        'realized_amount' => 'integer',
-        'sort_order' => 'integer',
-    ];
-
     public function budget(): BelongsTo
     {
         return $this->belongsTo(Budget::class);
     }
 
-    public function getRealizationPercentageAttribute(): float
+    protected function getRealizationPercentageAttribute(): float
     {
         if ($this->budgeted_amount === 0) {
             return 0.0;
@@ -123,7 +116,7 @@ class BudgetItem extends Model
         return round(($this->realized_amount / $this->budgeted_amount) * 100, 1);
     }
 
-    public function getTypeLabelAttribute(): string
+    protected function getTypeLabelAttribute(): string
     {
         return match ($this->type) {
             self::TYPE_REVENUE => 'Pendapatan',
@@ -174,7 +167,7 @@ class BudgetItem extends Model
      *
      * @return array{code: string, name: string, short_name: string, icon: string, color: string}|null
      */
-    public function getExpenditureFieldInfoAttribute(): ?array
+    protected function getExpenditureFieldInfoAttribute(): ?array
     {
         if ($this->type !== self::TYPE_EXPENDITURE) {
             return null;
@@ -208,7 +201,7 @@ class BudgetItem extends Model
     /**
      * Label sub tipe / bidang baku.
      */
-    public function getSubtypeLabelAttribute(): string
+    protected function getSubtypeLabelAttribute(): string
     {
         if ($this->type === self::TYPE_EXPENDITURE) {
             return $this->expenditure_field_info['short_name'] ?? $this->category;
@@ -224,5 +217,15 @@ class BudgetItem extends Model
         }
 
         return $this->sub_type ?? '-';
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'budget_id' => 'integer',
+            'budgeted_amount' => 'integer',
+            'realized_amount' => 'integer',
+            'sort_order' => 'integer',
+        ];
     }
 }

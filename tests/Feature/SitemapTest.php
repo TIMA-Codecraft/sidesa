@@ -64,7 +64,7 @@ class SitemapTest extends TestCase
         $response = $this->get('/sitemap.xml');
 
         $response->assertOk();
-        $response->assertDontSee(route('articles.show', $draft->slug), false);
+        $response->assertDontSeeHtml(route('articles.show', $draft->slug));
     }
 
     /**
@@ -76,9 +76,9 @@ class SitemapTest extends TestCase
 
         $response->assertOk();
         $response->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
-        $response->assertSee('Sitemap: '.route('sitemap'), false);
-        $response->assertSee('Disallow: /admin', false);
-        $response->assertSee('Disallow: /install', false);
+        $response->assertSeeHtml('Sitemap: '.route('sitemap'));
+        $response->assertSeeHtml('Disallow: /admin');
+        $response->assertSeeHtml('Disallow: /install');
     }
 
     /**

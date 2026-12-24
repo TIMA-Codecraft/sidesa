@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use PDO;
 use Throwable;
 
@@ -20,7 +21,7 @@ class InstallerService
     public static function isInstalled(): bool
     {
         if (app()->environment('testing')) {
-            return config('installer.simulate_uninstalled', false) ? false : true;
+            return ! config('installer.simulate_uninstalled', false);
         }
 
         return file_exists(storage_path('installed'));
@@ -100,7 +101,7 @@ class InstallerService
 
         foreach ($directories as $dir => $label) {
             $fullPath = base_path($dir);
-            $isWritable = is_dir($fullPath) ? is_writable($fullPath) : false;
+            $isWritable = is_dir($fullPath) && is_writable($fullPath);
 
             if (! $isWritable) {
                 $allPassed = false;
@@ -308,7 +309,7 @@ class InstallerService
 
             $villageEmail = ! empty($setupData['village_email'])
                 ? $setupData['village_email']
-                : ('kantor@'.\Illuminate\Support\Str::slug($setupData['village_name']).'.desa.id');
+                : ('kantor@'.Str::slug($setupData['village_name']).'.desa.id');
             Setting::set('village_email', $villageEmail, 'village', 'Email Resmi Kantor Desa');
 
             // Simpan konfigurasi timezone operasional desa

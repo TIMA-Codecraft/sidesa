@@ -26,7 +26,7 @@ class ThemeServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Bagikan variabel tema aktif ke seluruh view Blade
-        View::composer('*', function ($view) {
+        View::composer('*', function ($view): void {
             $activeTheme = active_theme();
             $view->with('activeTheme', $activeTheme);
         });

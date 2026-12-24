@@ -7,8 +7,8 @@ namespace Database\Seeders;
 use App\Models\Category;
 use App\Models\Content;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Date;
 
 class ContentSeeder extends Seeder
 {
@@ -50,7 +50,7 @@ class ContentSeeder extends Seeder
 <p>Mayoritas masyarakat berprofesi sebagai petani, pengrajin makanan tradisional, dan pedagang kelontong. Dengan hadirnya sistem digitalisasi SiDesa, transparansi dan kemudahan birokrasi terus dioptimalkan untuk memajukan kesejahteraan seluruh warga.</p>',
                 'status' => Content::STATUS_PUBLISHED,
                 'sort_order' => 1,
-                'published_at' => Carbon::now()->subMonths(1),
+                'published_at' => Date::now()->subMonths(1),
             ],
             [
                 'title' => 'Visi dan Misi Pembangunan Desa',
@@ -70,7 +70,7 @@ class ContentSeeder extends Seeder
 </ol>',
                 'status' => Content::STATUS_PUBLISHED,
                 'sort_order' => 2,
-                'published_at' => Carbon::now()->subMonths(1),
+                'published_at' => Date::now()->subMonths(1),
             ],
             [
                 'title' => 'Struktur Organisasi & Tata Kerja (SOTK)',
@@ -90,7 +90,7 @@ class ContentSeeder extends Seeder
 </ul>',
                 'status' => Content::STATUS_PUBLISHED,
                 'sort_order' => 3,
-                'published_at' => Carbon::now()->subMonths(1),
+                'published_at' => Date::now()->subMonths(1),
             ],
         ];
 
@@ -117,7 +117,7 @@ class ContentSeeder extends Seeder
 <p>"Kami berharap dana bantuan ini dapat dimanfaatkan secara bijak untuk memenuhi kebutuhan pokok keluarga dan meringankan beban ekonomi warga," tutur Kepala Desa dalam sambutannya.</p>',
                 'status' => Content::STATUS_PUBLISHED,
                 'view_count' => 128,
-                'published_at' => Carbon::now()->subDays(2),
+                'published_at' => Date::now()->subDays(2),
                 'meta' => [
                     'cover_image' => 'https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=1200&q=80',
                     'seo_title' => 'Penyaluran BLT Dana Desa Sukamaju Sukses dan Transparan',
@@ -135,7 +135,7 @@ class ContentSeeder extends Seeder
 <p>Pekerjaan fisik melibatkan tenaga kerja lokal warga sekitar sebagai wujud pemberdayaan masyarakat dan pemerataan perputaran roda ekonomi di tingkat desa.</p>',
                 'status' => Content::STATUS_PUBLISHED,
                 'view_count' => 95,
-                'published_at' => Carbon::now()->subDays(5),
+                'published_at' => Date::now()->subDays(5),
                 'meta' => [
                     'cover_image' => 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80',
                     'seo_title' => 'Pembangunan Jalan Usaha Tani Dusun Sukamaju Dimulai',
@@ -159,7 +159,7 @@ class ContentSeeder extends Seeder
 <p>Mari bersama-sama menjaga kesehatan generasi penerus dan orang tua kita dengan rutin memeriksakan diri ke Posyandu terdekat.</p>',
                 'status' => Content::STATUS_PUBLISHED,
                 'view_count' => 64,
-                'published_at' => Carbon::now()->subDays(7),
+                'published_at' => Date::now()->subDays(7),
                 'meta' => [
                     'cover_image' => 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1200&q=80',
                     'seo_title' => 'Jadwal Posyandu Balita & Lansia Desa Sukamaju',
@@ -196,7 +196,7 @@ class ContentSeeder extends Seeder
                 'body' => 'Foto dokumentasi panen raya musim tanam pertama dengan hasil padi organik melimpah.',
                 'status' => Content::STATUS_PUBLISHED,
                 'view_count' => 45,
-                'published_at' => Carbon::now()->subDays(10),
+                'published_at' => Date::now()->subDays(10),
                 'meta' => [
                     'cover_image' => 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80',
                 ],
@@ -223,7 +223,7 @@ class ContentSeeder extends Seeder
                 'body' => 'Dokumentasi aksi gotong royong serentak di hari Minggu untuk kelancaran aliran air ke sawah.',
                 'status' => Content::STATUS_PUBLISHED,
                 'view_count' => 38,
-                'published_at' => Carbon::now()->subDays(12),
+                'published_at' => Date::now()->subDays(12),
                 'meta' => [
                     'cover_image' => 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1200&q=80',
                 ],
@@ -246,7 +246,7 @@ class ContentSeeder extends Seeder
                 'body' => 'Dokumentasi workshop pelatihan kriya anyaman bambu untuk meningkatkan ekonomi kreatif warga.',
                 'status' => Content::STATUS_PUBLISHED,
                 'view_count' => 52,
-                'published_at' => Carbon::now()->subDays(15),
+                'published_at' => Date::now()->subDays(15),
                 'meta' => [
                     'cover_image' => 'https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=1200&q=80',
                 ],

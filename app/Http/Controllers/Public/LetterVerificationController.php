@@ -31,12 +31,6 @@ class LetterVerificationController extends Controller
         $districtName = (string) Setting::get('district_name', 'Cibinong');
         $regencyName = (string) Setting::get('regency_name', 'Bogor');
 
-        return view('public.verify_letter', compact(
-            'letter',
-            'tteVerification',
-            'villageName',
-            'districtName',
-            'regencyName'
-        ));
+        return view('public.verify_letter', ['letter' => $letter, 'tteVerification' => $tteVerification, 'villageName' => $villageName, 'districtName' => $districtName, 'regencyName' => $regencyName]);
     }
 }

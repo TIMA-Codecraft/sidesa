@@ -19,7 +19,7 @@ class PaginationCustomizationTest extends TestCase
             /**
              * @param  array<int, int>|null  $allowed
              */
-            public function testResolvePerPage(Request $request, int $default = 15, ?array $allowed = null): int
+            public function callResolvePerPage(Request $request, int $default = 15, ?array $allowed = null): int
             {
                 return $this->resolvePerPage($request, $default, $allowed);
             }
@@ -30,11 +30,11 @@ class PaginationCustomizationTest extends TestCase
     {
         $controller = $this->makeController();
 
-        $this->assertSame(15, $controller->testResolvePerPage(Request::create('/admin/residents', 'GET'), 15));
-        $this->assertSame(50, $controller->testResolvePerPage(Request::create('/admin/residents?per_page=50', 'GET'), 15));
-        $this->assertSame(15, $controller->testResolvePerPage(Request::create('/admin/residents?per_page=9999', 'GET'), 15));
-        $this->assertSame(15, $controller->testResolvePerPage(Request::create('/admin/residents?per_page=-1', 'GET'), 15));
-        $this->assertSame(15, $controller->testResolvePerPage(Request::create('/admin/residents?per_page=abc', 'GET'), 15));
+        $this->assertSame(15, $controller->callResolvePerPage(Request::create('/admin/residents', 'GET'), 15));
+        $this->assertSame(50, $controller->callResolvePerPage(Request::create('/admin/residents?per_page=50', 'GET'), 15));
+        $this->assertSame(15, $controller->callResolvePerPage(Request::create('/admin/residents?per_page=9999', 'GET'), 15));
+        $this->assertSame(15, $controller->callResolvePerPage(Request::create('/admin/residents?per_page=-1', 'GET'), 15));
+        $this->assertSame(15, $controller->callResolvePerPage(Request::create('/admin/residents?per_page=abc', 'GET'), 15));
         $this->assertSame([10, 15, 25, 50, 100], View::shared('paginationPerPageOptions'));
     }
 
@@ -42,9 +42,9 @@ class PaginationCustomizationTest extends TestCase
     {
         $controller = $this->makeController();
 
-        $this->assertSame(9, $controller->testResolvePerPage(Request::create('/berita', 'GET'), 9, [9, 18, 27, 36]));
-        $this->assertSame(27, $controller->testResolvePerPage(Request::create('/berita?per_page=27', 'GET'), 9, [9, 18, 27, 36]));
-        $this->assertSame(9, $controller->testResolvePerPage(Request::create('/berita?per_page=15', 'GET'), 9, [9, 18, 27, 36]));
+        $this->assertSame(9, $controller->callResolvePerPage(Request::create('/berita', 'GET'), 9, [9, 18, 27, 36]));
+        $this->assertSame(27, $controller->callResolvePerPage(Request::create('/berita?per_page=27', 'GET'), 9, [9, 18, 27, 36]));
+        $this->assertSame(9, $controller->callResolvePerPage(Request::create('/berita?per_page=15', 'GET'), 9, [9, 18, 27, 36]));
         $this->assertSame([9, 18, 27, 36], View::shared('paginationPerPageOptions'));
     }
 

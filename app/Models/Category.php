@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -32,7 +33,8 @@ class Category extends Model
     /**
      * Scope kategori reguler.
      */
-    public function scopeCategories(Builder $query): Builder
+    #[Scope]
+    protected function categories(Builder $query): Builder
     {
         return $query->where('type', 'category');
     }
@@ -40,7 +42,8 @@ class Category extends Model
     /**
      * Scope tag.
      */
-    public function scopeTags(Builder $query): Builder
+    #[Scope]
+    protected function tags(Builder $query): Builder
     {
         return $query->where('type', 'tag');
     }

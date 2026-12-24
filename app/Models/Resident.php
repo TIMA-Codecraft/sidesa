@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\Auditable;
-use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Date;
 
 class Resident extends Model
 {
@@ -37,10 +38,6 @@ class Resident extends Model
         'mother_name',
         'status',
         'user_id',
-    ];
-
-    protected $casts = [
-        'birth_date' => 'date',
     ];
 
     /**
@@ -70,7 +67,8 @@ class Resident extends Model
     /**
      * Scope penduduk berstatus aktif (masih hidup dan berdomisili di desa).
      */
-    public function scopeActive(Builder $query): Builder
+    #[Scope]
+    protected function active(Builder $query): Builder
     {
         return $query->where('status', 'active');
     }
@@ -78,13 +76,14 @@ class Resident extends Model
     /**
      * Scope pencarian berdasarkan NIK atau Nama.
      */
-    public function scopeSearch(Builder $query, ?string $keyword): Builder
+    #[Scope]
+    protected function search(Builder $query, ?string $keyword): Builder
     {
         if (empty($keyword)) {
             return $query;
         }
 
-        return $query->where(function (Builder $q) use ($keyword) {
+        return $query->where(function (Builder $q) use ($keyword): void {
             $q->where('nik', 'like', "%{$keyword}%")
                 ->orWhere('name', 'like', "%{$keyword}%");
         });
@@ -94,7 +93,7 @@ class Resident extends Model
      * Menampilkan NIK dengan format masking untuk perlindungan privasi (UU No. 27/2022).
      * Contoh: 320101******0001
      */
-    public function getMaskedNikAttribute(): string
+    protected function getMaskedNikAttribute(): string
     {
         if (empty($this->nik) || strlen($this->nik) < 10) {
             return $this->nik ?? '';
@@ -106,7 +105,8 @@ class Resident extends Model
     /**
      * Scope filter berdasarkan jenis kelamin.
      */
-    public function scopeGender(Builder $query, ?string $gender): Builder
+    #[Scope]
+    protected function gender(Builder $query, ?string $gender): Builder
     {
         if (empty($gender)) {
             return $query;
@@ -118,7 +118,8 @@ class Resident extends Model
     /**
      * Scope filter berdasarkan status penduduk.
      */
-    public function scopeStatus(Builder $query, ?string $status): Builder
+    #[Scope]
+    protected function status(Builder $query, ?string $status): Builder
     {
         if (empty($status)) {
             return $query;
@@ -130,15 +131,15 @@ class Resident extends Model
     /**
      * Accessor menghitung umur penduduk dalam tahun.
      */
-    public function getAgeAttribute(): int
+    protected function getAgeAttribute(): int
     {
-        return $this->birth_date ? Carbon::parse($this->birth_date)->age : 0;
+        return $this->birth_date ? Date::parse($this->birth_date)->age : 0;
     }
 
     /**
      * Accessor label jenis kelamin lengkap.
      */
-    public function getGenderLabelAttribute(): string
+    protected function getGenderLabelAttribute(): string
     {
         return $this->gender === 'L' ? 'Laki-laki' : 'Perempuan';
     }
@@ -146,7 +147,7 @@ class Resident extends Model
     /**
      * Cek apakah penduduk adalah Kepala Keluarga di KK-nya.
      */
-    public function getIsHeadOfFamilyAttribute(): bool
+    protected function getIsHeadOfFamilyAttribute(): bool
     {
         return $this->family && (int) $this->family->head_of_family_id === (int) $this->id;
     }
@@ -154,10 +155,17 @@ class Resident extends Model
     /**
      * Format Tempat, Tanggal Lahir (TTL).
      */
-    public function getFormattedTtlAttribute(): string
+    protected function getFormattedTtlAttribute(): string
     {
         $date = $this->birth_date ? $this->birth_date->translatedFormat('d F Y') : '-';
 
         return "{$this->birth_place}, {$date}";
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'birth_date' => 'date',
+        ];
     }
 }

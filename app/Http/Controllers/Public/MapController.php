@@ -22,6 +22,6 @@ class MapController extends Controller
         $kibMetas = VillageFacility::getKibMetas();
         $ownershipStatuses = VillageFacility::getOwnershipStatuses();
 
-        return theme_view('map.index', compact('boundaries', 'facilities', 'categories', 'kibMetas', 'ownershipStatuses'));
+        return theme_view('map.index', ['boundaries' => $boundaries, 'facilities' => $facilities, 'categories' => $categories, 'kibMetas' => $kibMetas, 'ownershipStatuses' => $ownershipStatuses]);
     }
 }

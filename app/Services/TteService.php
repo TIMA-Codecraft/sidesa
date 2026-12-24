@@ -7,8 +7,8 @@ namespace App\Services;
 use App\Models\LetterRequest;
 use App\Models\Setting;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Date;
 
 class TteService
 {
@@ -45,10 +45,10 @@ class TteService
     public function sign(LetterRequest $letterRequest, User $kadesUser, array $options = []): array
     {
         $provider = $options['provider'] ?? Setting::get('tte_provider', Config::get('tte.default_provider', 'bsre_bssn'));
-        $now = Carbon::now();
+        $now = Date::now();
 
         // Pastikan atribut pengesahan terpasang sementara untuk menghitung hash kanonikal
-        $letterRequest->signed_at = $letterRequest->signed_at ?? $now;
+        $letterRequest->signed_at ??= $now;
 
         $documentHash = $this->calculateDocumentHash($letterRequest);
         $signatureSecret = (string) Config::get('app.key', 'sidesa-secret-key');

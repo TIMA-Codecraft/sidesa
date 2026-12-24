@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Content;
 use App\Models\Setting;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -44,11 +45,11 @@ class ContentEngineIntegrationTest extends TestCase
      */
     public function test_content_engine_services_resolve_from_container(): void
     {
-        $this->assertInstanceOf(ContentService::class, app(ContentService::class));
-        $this->assertInstanceOf(CategoryService::class, app(CategoryService::class));
-        $this->assertInstanceOf(ContentRepositoryInterface::class, app(ContentRepositoryInterface::class));
-        $this->assertInstanceOf(CategoryRepositoryInterface::class, app(CategoryRepositoryInterface::class));
-        $this->assertInstanceOf(SlugGeneratorInterface::class, app(SlugGeneratorInterface::class));
+        $this->assertInstanceOf(ContentService::class, resolve(ContentService::class));
+        $this->assertInstanceOf(CategoryService::class, resolve(CategoryService::class));
+        $this->assertInstanceOf(ContentRepositoryInterface::class, resolve(ContentRepositoryInterface::class));
+        $this->assertInstanceOf(CategoryRepositoryInterface::class, resolve(CategoryRepositoryInterface::class));
+        $this->assertInstanceOf(SlugGeneratorInterface::class, resolve(SlugGeneratorInterface::class));
     }
 
     /**
@@ -547,7 +548,7 @@ class ContentEngineIntegrationTest extends TestCase
             'status' => Content::STATUS_PUBLISHED,
         ]);
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
 
         Content::create([
             'tenant_type' => 'village',

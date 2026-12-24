@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\Auditable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -78,17 +79,6 @@ class LetterRequest extends Model
         'is_tampered',
     ];
 
-    protected $casts = [
-        'extra_data' => 'array',
-        'rt_verified_at' => 'datetime',
-        'staff_verified_at' => 'datetime',
-        'kades_approved_at' => 'datetime',
-        'rejected_at' => 'datetime',
-        'signed_at' => 'datetime',
-        'tte_timestamp' => 'datetime',
-        'is_tampered' => 'boolean',
-    ];
-
     public function template(): BelongsTo
     {
         return $this->belongsTo(LetterTemplate::class, 'letter_template_id');
@@ -134,7 +124,7 @@ class LetterRequest extends Model
         return $this->status === self::STATUS_REJECTED;
     }
 
-    public function getStatusLabelAttribute(): string
+    protected function getStatusLabelAttribute(): string
     {
         return match ($this->status) {
             self::STATUS_PENDING_RT => 'Menunggu Verifikasi RT/RW',
@@ -148,7 +138,7 @@ class LetterRequest extends Model
 
     public function canBeProcessedBy(?User $user): bool
     {
-        if (! $user || $this->isApproved() || $this->isRejected()) {
+        if (! $user instanceof User || $this->isApproved() || $this->isRejected()) {
             return false;
         }
 
@@ -169,7 +159,7 @@ class LetterRequest extends Model
         return $this->signature_type === self::SIGNATURE_TYPE_CERTIFIED;
     }
 
-    public function getTteProviderLabelAttribute(): string
+    protected function getTteProviderLabelAttribute(): string
     {
         return match ($this->tte_provider) {
             self::PROVIDER_BSRE => 'Balai Sertifikasi Elektronik (BSrE) - BSSN',
@@ -179,7 +169,7 @@ class LetterRequest extends Model
         };
     }
 
-    public function getFormattedDocumentHashAttribute(): string
+    protected function getFormattedDocumentHashAttribute(): string
     {
         if (empty($this->document_hash)) {
             return '-';
@@ -188,12 +178,27 @@ class LetterRequest extends Model
         return substr($this->document_hash, 0, 16).'...'.substr($this->document_hash, -8);
     }
 
-    public function scopePending(Builder $query): Builder
+    #[Scope]
+    protected function pending(Builder $query): Builder
     {
         return $query->whereIn('status', [
             self::STATUS_PENDING_RT,
             self::STATUS_PENDING_STAFF,
             self::STATUS_PENDING_KADES,
         ]);
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'extra_data' => 'array',
+            'rt_verified_at' => 'datetime',
+            'staff_verified_at' => 'datetime',
+            'kades_approved_at' => 'datetime',
+            'rejected_at' => 'datetime',
+            'signed_at' => 'datetime',
+            'tte_timestamp' => 'datetime',
+            'is_tampered' => 'boolean',
+        ];
     }
 }

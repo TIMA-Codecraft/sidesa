@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\Auditable;
-use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Date;
 
 class InformationObjection extends Model
 {
@@ -27,10 +28,6 @@ class InformationObjection extends Model
         'response_text',
         'responded_at',
         'responded_by',
-    ];
-
-    protected $casts = [
-        'responded_at' => 'datetime',
     ];
 
     /**
@@ -52,7 +49,8 @@ class InformationObjection extends Model
     /**
      * Scope pencarian nomor tiket keberatan atau tiket asal.
      */
-    public function scopeSearch(Builder $query, ?string $keyword): Builder
+    #[Scope]
+    protected function search(Builder $query, ?string $keyword): Builder
     {
         if (empty($keyword)) {
             return $query;
@@ -70,7 +68,8 @@ class InformationObjection extends Model
     /**
      * Scope filter status keberatan.
      */
-    public function scopeStatus(Builder $query, ?string $status): Builder
+    #[Scope]
+    protected function status(Builder $query, ?string $status): Builder
     {
         if (empty($status)) {
             return $query;
@@ -84,7 +83,7 @@ class InformationObjection extends Model
      */
     public static function generateTicketNumber(): string
     {
-        $today = Carbon::today()->format('Ymd');
+        $today = Date::today()->format('Ymd');
         $prefix = "KBR-{$today}-";
 
         $latest = static::withTrashed()
@@ -105,7 +104,7 @@ class InformationObjection extends Model
     /**
      * Keterangan alasan keberatan standar Perki No. 1/2018.
      */
-    public function getReasonLabelAttribute(): string
+    protected function getReasonLabelAttribute(): string
     {
         return match ($this->reason_code) {
             'rejected' => 'Permohonan Informasi Ditolak',
@@ -121,7 +120,7 @@ class InformationObjection extends Model
     /**
      * Label dan badge status keberatan.
      */
-    public function getStatusLabelAttribute(): string
+    protected function getStatusLabelAttribute(): string
     {
         return match ($this->status) {
             'submitted' => 'Menunggu Tinjauan Kades',
@@ -132,7 +131,7 @@ class InformationObjection extends Model
         };
     }
 
-    public function getStatusBadgeClassAttribute(): string
+    protected function getStatusBadgeClassAttribute(): string
     {
         return match ($this->status) {
             'submitted' => 'bg-amber-50 text-amber-700 border-amber-200',
@@ -141,5 +140,12 @@ class InformationObjection extends Model
             'rejected' => 'bg-rose-50 text-rose-700 border-rose-200',
             default => 'bg-slate-50 text-slate-700 border-slate-200',
         };
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'responded_at' => 'datetime',
+        ];
     }
 }

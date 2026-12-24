@@ -26,16 +26,19 @@ class LetterTemplate extends Model
         'is_active',
     ];
 
-    protected $casts = [
-        'required_fields' => 'array',
-        'is_active' => 'boolean',
-    ];
-
     /**
      * Relasi ke permohonan surat yang menggunakan template ini.
      */
     public function requests(): HasMany
     {
         return $this->hasMany(LetterRequest::class, 'letter_template_id');
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'required_fields' => 'array',
+            'is_active' => 'boolean',
+        ];
     }
 }

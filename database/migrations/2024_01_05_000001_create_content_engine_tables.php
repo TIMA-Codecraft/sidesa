@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('contents', function (Blueprint $table) {
+        Schema::create('contents', function (Blueprint $table): void {
             $table->id();
             $table->string('tenant_type', 50)->nullable()->comment('Tipe tenant/lingkup (cth: village, null = global)');
             $table->string('tenant_id', 100)->nullable()->comment('ID tenant/lingkup (null = global)');
@@ -38,7 +38,7 @@ return new class extends Migration
             $table->index(['type', 'sort_order'], 'idx_sort');
         });
 
-        Schema::create('categories', function (Blueprint $table) {
+        Schema::create('categories', function (Blueprint $table): void {
             $table->id();
             $table->string('name', 100);
             $table->string('slug', 100)->unique();
@@ -46,7 +46,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('content_category', function (Blueprint $table) {
+        Schema::create('content_category', function (Blueprint $table): void {
             $table->foreignId('content_id')->constrained('contents')->cascadeOnDelete();
             $table->foreignId('category_id')->constrained('categories')->cascadeOnDelete();
             $table->primary(['content_id', 'category_id']);

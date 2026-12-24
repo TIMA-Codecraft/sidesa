@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\Auditable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -67,15 +68,16 @@ class Family extends Model
     /**
      * Scope untuk pencarian berdasarkan nomor KK atau nama kepala keluarga.
      */
-    public function scopeSearch(Builder $query, ?string $keyword): Builder
+    #[Scope]
+    protected function search(Builder $query, ?string $keyword): Builder
     {
         if (empty($keyword)) {
             return $query;
         }
 
-        return $query->where(function (Builder $q) use ($keyword) {
+        return $query->where(function (Builder $q) use ($keyword): void {
             $q->where('family_card_number', 'like', "%{$keyword}%")
-                ->orWhereHas('headOfFamily', function (Builder $hq) use ($keyword) {
+                ->orWhereHas('headOfFamily', function (Builder $hq) use ($keyword): void {
                     $hq->where('name', 'like', "%{$keyword}%")
                         ->orWhere('nik', 'like', "%{$keyword}%");
                 });
@@ -86,7 +88,7 @@ class Family extends Model
      * Menampilkan Nomor Kartu Keluarga dengan format masking untuk perlindungan privasi (UU No. 27/2022).
      * Contoh: 320101******0002
      */
-    public function getMaskedFamilyCardNumberAttribute(): string
+    protected function getMaskedFamilyCardNumberAttribute(): string
     {
         if (empty($this->family_card_number) || strlen($this->family_card_number) < 10) {
             return $this->family_card_number ?? '';
@@ -98,7 +100,8 @@ class Family extends Model
     /**
      * Scope filter berdasarkan dusun / wilayah.
      */
-    public function scopeByHamlet(Builder $query, ?string $hamlet): Builder
+    #[Scope]
+    protected function byHamlet(Builder $query, ?string $hamlet): Builder
     {
         if (empty($hamlet)) {
             return $query;
@@ -110,7 +113,7 @@ class Family extends Model
     /**
      * Format alamat lengkap KK.
      */
-    public function getFullAddressAttribute(): string
+    protected function getFullAddressAttribute(): string
     {
         $parts = array_filter([
             $this->address,

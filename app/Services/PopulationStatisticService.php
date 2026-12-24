@@ -6,7 +6,7 @@ namespace App\Services;
 
 use App\Models\Family;
 use App\Models\Resident;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 
 class PopulationStatisticService
@@ -24,7 +24,7 @@ class PopulationStatisticService
         $totalFamilies = Family::count();
 
         // Mutasi bulan ini
-        $startOfMonth = Carbon::now()->startOfMonth();
+        $startOfMonth = Date::now()->startOfMonth();
         $birthsThisMonth = DB::table('resident_mutations')->where('type', 'birth')->where('date', '>=', $startOfMonth)->count();
         $deathsThisMonth = DB::table('resident_mutations')->where('type', 'death')->where('date', '>=', $startOfMonth)->count();
         $movedOutThisMonth = DB::table('resident_mutations')->where('type', 'moved_out')->where('date', '>=', $startOfMonth)->count();

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('budgets', function (Blueprint $table) {
+        Schema::create('budgets', function (Blueprint $table): void {
             $table->id();
             $table->string('tenant_type', 50)->default('village');
             $table->string('tenant_id', 50)->default('1');
@@ -24,7 +24,7 @@ return new class extends Migration
             $table->unique(['tenant_type', 'tenant_id', 'year']);
         });
 
-        Schema::create('budget_items', function (Blueprint $table) {
+        Schema::create('budget_items', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('budget_id')->constrained('budgets')->cascadeOnDelete();
             $table->enum('type', ['revenue', 'expenditure', 'financing'])->index();

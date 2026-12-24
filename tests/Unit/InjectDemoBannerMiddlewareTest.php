@@ -18,11 +18,9 @@ class InjectDemoBannerMiddlewareTest extends TestCase
         $request = Request::create('/', 'GET');
         $middleware = new InjectDemoBanner;
 
-        $response = $middleware->handle($request, function () {
-            return new Response('<html><body><h1>Halo Desa</h1></body></html>', 200, [
-                'Content-Type' => 'text/html',
-            ]);
-        });
+        $response = $middleware->handle($request, fn (): Response => new Response('<html><body><h1>Halo Desa</h1></body></html>', 200, [
+            'Content-Type' => 'text/html',
+        ]));
 
         $this->assertStringNotContainsString('sidesa-demo-badge', (string) $response->getContent());
     }
@@ -34,11 +32,9 @@ class InjectDemoBannerMiddlewareTest extends TestCase
         $request = Request::create('/', 'GET');
         $middleware = new InjectDemoBanner;
 
-        $response = $middleware->handle($request, function () {
-            return new Response('<html><body><h1>Halo Desa</h1></body></html>', 200, [
-                'Content-Type' => 'text/html; charset=UTF-8',
-            ]);
-        });
+        $response = $middleware->handle($request, fn (): Response => new Response('<html><body><h1>Halo Desa</h1></body></html>', 200, [
+            'Content-Type' => 'text/html; charset=UTF-8',
+        ]));
 
         $content = (string) $response->getContent();
         $this->assertStringContainsString('sidesa-demo-badge', $content);
@@ -58,11 +54,9 @@ class InjectDemoBannerMiddlewareTest extends TestCase
         $request = Request::create('/api/status', 'GET');
         $middleware = new InjectDemoBanner;
 
-        $response = $middleware->handle($request, function () {
-            return new Response('{"status":"ok"}', 200, [
-                'Content-Type' => 'application/json',
-            ]);
-        });
+        $response = $middleware->handle($request, fn (): Response => new Response('{"status":"ok"}', 200, [
+            'Content-Type' => 'application/json',
+        ]));
 
         $this->assertStringNotContainsString('sidesa-demo-badge', (string) $response->getContent());
     }
@@ -77,11 +71,9 @@ class InjectDemoBannerMiddlewareTest extends TestCase
         ]);
 
         $middleware = new InjectDemoBanner;
-        $response = $middleware->handle(Request::create('/', 'GET'), function () {
-            return new Response('<html><body><h1>Halo</h1></body></html>', 200, [
-                'Content-Type' => 'text/html',
-            ]);
-        });
+        $response = $middleware->handle(Request::create('/', 'GET'), fn (): Response => new Response('<html><body><h1>Halo</h1></body></html>', 200, [
+            'Content-Type' => 'text/html',
+        ]));
 
         $this->assertStringContainsString('Reset 2 hari • 03:30 WIB', (string) $response->getContent());
 
@@ -91,11 +83,9 @@ class InjectDemoBannerMiddlewareTest extends TestCase
             'app.demo_reset_time' => 'invalid',
         ]);
 
-        $fallbackResponse = $middleware->handle(Request::create('/', 'GET'), function () {
-            return new Response('<html><body><h1>Halo</h1></body></html>', 200, [
-                'Content-Type' => 'text/html',
-            ]);
-        });
+        $fallbackResponse = $middleware->handle(Request::create('/', 'GET'), fn (): Response => new Response('<html><body><h1>Halo</h1></body></html>', 200, [
+            'Content-Type' => 'text/html',
+        ]));
 
         $this->assertStringContainsString('Reset 00:00 WIB', (string) $fallbackResponse->getContent());
     }

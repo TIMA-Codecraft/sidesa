@@ -7,6 +7,8 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Ttpryg\AuthUser\Application\Service\RbacManager;
+use Ttpryg\AuthUser\Contracts\UserRepositoryInterface;
 
 class AuthAndRbacTest extends TestCase
 {
@@ -127,12 +129,12 @@ class AuthAndRbacTest extends TestCase
      */
     public function test_ttpryg_auth_user_rbac_manager_integration(): void
     {
-        /** @var \Ttpryg\AuthUser\Application\Service\RbacManager $rbacManager */
-        $rbacManager = app(\Ttpryg\AuthUser\Application\Service\RbacManager::class);
+        /** @var RbacManager $rbacManager */
+        $rbacManager = resolve(RbacManager::class);
         $this->assertNotNull($rbacManager);
 
-        /** @var \Ttpryg\AuthUser\Contracts\UserRepositoryInterface $userRepo */
-        $userRepo = app(\Ttpryg\AuthUser\Contracts\UserRepositoryInterface::class);
+        /** @var UserRepositoryInterface $userRepo */
+        $userRepo = resolve(UserRepositoryInterface::class);
         $user = $userRepo->findByEmail('admin@sidesa.timacodecraft.com');
         $this->assertNotNull($user);
 

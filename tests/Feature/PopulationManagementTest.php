@@ -6,9 +6,10 @@ namespace Tests\Feature;
 
 use App\Models\Family;
 use App\Models\Resident;
+use App\Models\ResidentMutation;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Date;
 use Tests\TestCase;
 
 class PopulationManagementTest extends TestCase
@@ -164,7 +165,7 @@ class PopulationManagementTest extends TestCase
         $response = $this->actingAs($this->adminUser)->post('/admin/mutations', [
             'type' => 'death',
             'resident_id' => $resident->id,
-            'date' => Carbon::now()->format('Y-m-d'),
+            'date' => Date::now()->format('Y-m-d'),
             'reason' => 'Meninggal karena sakit',
             'reference_number' => '474.3/99/DS/2026',
         ]);
@@ -192,7 +193,7 @@ class PopulationManagementTest extends TestCase
         $response = $this->actingAs($this->adminUser)->post('/admin/mutations', [
             'type' => 'moved_out',
             'resident_id' => $resident->id,
-            'date' => Carbon::now()->format('Y-m-d'),
+            'date' => Date::now()->format('Y-m-d'),
             'reason' => 'Pindah kerja ke kota lain',
             'target_province' => 'Jawa Timur',
             'target_regency' => 'Kota Surabaya',
@@ -305,10 +306,10 @@ class PopulationManagementTest extends TestCase
         $resident = $family->members->first();
 
         // Buat data mutasi untuk warga tersebut
-        $mutation = \App\Models\ResidentMutation::create([
+        $mutation = ResidentMutation::create([
             'resident_id' => $resident->id,
             'type' => 'moved_out',
-            'date' => Carbon::now()->subDays(2)->format('Y-m-d'),
+            'date' => Date::now()->subDays(2)->format('Y-m-d'),
             'reason' => 'Pindah domisili ke perumahan baru',
             'target_province' => 'Jawa Barat',
             'target_regency' => 'Kota Bandung',
@@ -326,7 +327,7 @@ class PopulationManagementTest extends TestCase
         // 1. Verifikasi halaman detail Kartu Keluarga menampilkan tab mutasi
         $familyResponse = $this->actingAs($this->adminUser)->get("/admin/families/{$family->id}");
         $familyResponse->assertStatus(200);
-        $familyResponse->assertSee('Riwayat Mutasi &amp; Peristiwa', false);
+        $familyResponse->assertSeeHtml('Riwayat Mutasi &amp; Peristiwa');
         $familyResponse->assertSee('Pindah Keluar');
         $familyResponse->assertSee('Pindah domisili ke perumahan baru');
         $familyResponse->assertSee('SKPWNI-001-2026');
@@ -334,7 +335,7 @@ class PopulationManagementTest extends TestCase
         // 2. Verifikasi halaman detail Warga menampilkan blok riwayat mutasi
         $residentResponse = $this->actingAs($this->adminUser)->get("/admin/residents/{$resident->id}");
         $residentResponse->assertStatus(200);
-        $residentResponse->assertSee('Riwayat Mutasi &amp; Peristiwa Warga', false);
+        $residentResponse->assertSeeHtml('Riwayat Mutasi &amp; Peristiwa Warga');
         $residentResponse->assertSee('Pindah Keluar');
         $residentResponse->assertSee('Pindah domisili ke perumahan baru');
         $residentResponse->assertSee('SKPWNI-001-2026');

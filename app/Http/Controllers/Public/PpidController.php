@@ -43,7 +43,7 @@ class PpidController extends Controller
             'resolved_requests' => InformationRequest::whereIn('status', ['approved', 'rejected'])->count(),
         ];
 
-        return theme_view('ppid.index', compact('ppidProfile', 'latestDocuments', 'stats'));
+        return theme_view('ppid.index', ['ppidProfile' => $ppidProfile, 'latestDocuments' => $latestDocuments, 'stats' => $stats]);
     }
 
     /**
@@ -76,7 +76,7 @@ class PpidController extends Controller
             ->distinct()
             ->pluck('document_type');
 
-        return theme_view('ppid.documents', compact('documents', 'years', 'documentTypes', 'keyword', 'category', 'documentType', 'year'));
+        return theme_view('ppid.documents', ['documents' => $documents, 'years' => $years, 'documentTypes' => $documentTypes, 'keyword' => $keyword, 'category' => $category, 'documentType' => $documentType, 'year' => $year]);
     }
 
     /**
@@ -142,7 +142,7 @@ class PpidController extends Controller
 
         $ticketNumber = InformationRequest::generateTicketNumber();
 
-        $infoRequest = InformationRequest::create([
+        InformationRequest::create([
             'ticket_number' => $ticketNumber,
             'applicant_name' => $validated['applicant_name'],
             'applicant_nik' => $validated['applicant_nik'] ?? null,
@@ -157,7 +157,7 @@ class PpidController extends Controller
             'user_id' => auth()->id() ?? null,
         ]);
 
-        return redirect()->route('public.ppid.tracking.show', $ticketNumber)
+        return to_route('public.ppid.tracking.show', $ticketNumber)
             ->with('success', "Permohonan Informasi Publik berhasil diajukan dengan Nomor Tiket: {$ticketNumber}. Harap simpan nomor tiket ini untuk melacak status tanggapan PPID.");
     }
 
@@ -180,7 +180,7 @@ class PpidController extends Controller
             return back()->with('error', 'Masukkan nomor tiket permohonan (INF-...) atau keberatan (KBR-...).');
         }
 
-        return redirect()->route('public.ppid.tracking.show', $ticket);
+        return to_route('public.ppid.tracking.show', $ticket);
     }
 
     /**
@@ -207,7 +207,7 @@ class PpidController extends Controller
             $infoRequest = $objection->request;
         }
 
-        return theme_view('ppid.tracking_show', compact('ticket', 'infoRequest', 'objection'));
+        return theme_view('ppid.tracking_show', ['ticket' => $ticket, 'infoRequest' => $infoRequest, 'objection' => $objection]);
     }
 
     /**
@@ -218,11 +218,11 @@ class PpidController extends Controller
         $infoRequest = InformationRequest::where('ticket_number', $ticket)->firstOrFail();
 
         if ($infoRequest->objection) {
-            return redirect()->route('public.ppid.tracking.show', $infoRequest->objection->ticket_number)
+            return to_route('public.ppid.tracking.show', $infoRequest->objection->ticket_number)
                 ->with('info', "Keberatan untuk permohonan ini sudah diajukan sebelumnya dengan nomor tiket: {$infoRequest->objection->ticket_number}.");
         }
 
-        return theme_view('ppid.create_objection', compact('infoRequest'));
+        return theme_view('ppid.create_objection', ['infoRequest' => $infoRequest]);
     }
 
     /**
@@ -233,7 +233,7 @@ class PpidController extends Controller
         $infoRequest = InformationRequest::where('ticket_number', $ticket)->firstOrFail();
 
         if ($infoRequest->objection) {
-            return redirect()->route('public.ppid.tracking.show', $infoRequest->objection->ticket_number);
+            return to_route('public.ppid.tracking.show', $infoRequest->objection->ticket_number);
         }
 
         $validated = $request->validate([
@@ -246,7 +246,7 @@ class PpidController extends Controller
 
         $objectionTicket = InformationObjection::generateTicketNumber();
 
-        $objection = InformationObjection::create([
+        InformationObjection::create([
             'ticket_number' => $objectionTicket,
             'information_request_id' => $infoRequest->id,
             'reason_code' => $validated['reason_code'],
@@ -254,7 +254,7 @@ class PpidController extends Controller
             'status' => 'submitted',
         ]);
 
-        return redirect()->route('public.ppid.tracking.show', $objectionTicket)
+        return to_route('public.ppid.tracking.show', $objectionTicket)
             ->with('success', "Keberatan Informasi Publik berhasil diajukan kepada Atasan PPID (Kepala Desa) dengan Nomor Tiket: {$objectionTicket}.");
     }
 }

@@ -7,11 +7,11 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Resident;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -24,7 +24,7 @@ class CitizenRegisterController extends Controller
     public function showRegistrationForm(): View|RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->route('citizen.letters.index');
+            return to_route('citizen.letters.index');
         }
 
         return view('auth.register');
@@ -70,7 +70,7 @@ class CitizenRegisterController extends Controller
         }
 
         // 2. Verifikasi kecocokan tanggal lahir
-        $inputBirthDate = Carbon::parse($validated['birth_date'])->format('Y-m-d');
+        $inputBirthDate = Date::parse($validated['birth_date'])->format('Y-m-d');
         $residentBirthDate = $resident->birth_date ? $resident->birth_date->format('Y-m-d') : null;
 
         if ($residentBirthDate !== $inputBirthDate) {
@@ -130,7 +130,7 @@ class CitizenRegisterController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('citizen.letters.index')
+        return to_route('citizen.letters.index')
             ->with('success', "Selamat datang, {$resident->name}! Akun Layanan Mandiri Warga Anda berhasil diaktifkan.");
     }
 }

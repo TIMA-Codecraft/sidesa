@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Resident;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -12,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
@@ -45,7 +47,7 @@ class UserController extends Controller
 
         $roles = Role::orderBy('id')->get();
 
-        return view('admin.users.index', compact('users', 'roles', 'keyword', 'roleFilter', 'statusFilter', 'stats'));
+        return view('admin.users.index', ['users' => $users, 'roles' => $roles, 'keyword' => $keyword, 'roleFilter' => $roleFilter, 'statusFilter' => $statusFilter, 'stats' => $stats]);
     }
 
     /**
@@ -54,9 +56,9 @@ class UserController extends Controller
     public function create(): View
     {
         $roles = Role::orderBy('id')->get();
-        $residents = \App\Models\Resident::whereNull('user_id')->orderBy('name')->get();
+        $residents = Resident::whereNull('user_id')->orderBy('name')->get();
 
-        return view('admin.users.create', compact('roles', 'residents'));
+        return view('admin.users.create', ['roles' => $roles, 'residents' => $residents]);
     }
 
     /**
@@ -86,19 +88,19 @@ class UserController extends Controller
         $resident = null;
         if ($validated['role'] === 'warga') {
             if (! empty($validated['resident_id'])) {
-                $resident = \App\Models\Resident::find($validated['resident_id']);
+                $resident = Resident::find($validated['resident_id']);
             } elseif (! empty($validated['nik'])) {
-                $resident = \App\Models\Resident::where('nik', $validated['nik'])->first();
+                $resident = Resident::where('nik', $validated['nik'])->first();
             }
 
             if (! $resident) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'resident_id' => 'Akun peran warga wajib ditautkan dengan data penduduk desa (NIK) yang terdaftar di Buku Induk Penduduk.',
                 ]);
             }
 
             if ($resident->user_id) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'resident_id' => 'Penduduk atas nama '.$resident->name.' (NIK: '.$resident->nik.') sudah memiliki akun pengguna aktif.',
                 ]);
             }
@@ -122,7 +124,7 @@ class UserController extends Controller
             'email' => strtolower($validated['email']),
             'password' => Hash::make($validated['password']),
             'is_active' => $request->boolean('is_active', true),
-            'metadata' => ! empty($metadata) ? $metadata : null,
+            'metadata' => $metadata !== [] ? $metadata : null,
         ]);
 
         $user->assignRole($validated['role']);
@@ -131,7 +133,7 @@ class UserController extends Controller
             $resident->update(['user_id' => $user->id]);
         }
 
-        return redirect()->route('admin.users.index')
+        return to_route('admin.users.index')
             ->with('success', "Akun pengguna {$user->name} berhasil ditambahkan.");
     }
 
@@ -142,12 +144,12 @@ class UserController extends Controller
     {
         $user->load(['roles', 'resident']);
         $roles = Role::orderBy('id')->get();
-        $residents = \App\Models\Resident::whereNull('user_id')
+        $residents = Resident::whereNull('user_id')
             ->orWhere('user_id', $user->id)
             ->orderBy('name')
             ->get();
 
-        return view('admin.users.edit', compact('user', 'roles', 'residents'));
+        return view('admin.users.edit', ['user' => $user, 'roles' => $roles, 'residents' => $residents]);
     }
 
     /**
@@ -182,21 +184,21 @@ class UserController extends Controller
         $resident = null;
         if ($validated['role'] === 'warga') {
             if (! empty($validated['resident_id'])) {
-                $resident = \App\Models\Resident::find($validated['resident_id']);
+                $resident = Resident::find($validated['resident_id']);
             } elseif (! empty($validated['nik'])) {
-                $resident = \App\Models\Resident::where('nik', $validated['nik'])->first();
+                $resident = Resident::where('nik', $validated['nik'])->first();
             } else {
                 $resident = $user->resident;
             }
 
             if (! $resident) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'resident_id' => 'Akun peran warga wajib ditautkan dengan data penduduk desa (NIK) yang terdaftar di Buku Induk Penduduk.',
                 ]);
             }
 
             if ($resident->user_id && $resident->user_id !== $user->id) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'resident_id' => 'Penduduk atas nama '.$resident->name.' sudah memiliki akun pengguna lain.',
                 ]);
             }
@@ -267,14 +269,14 @@ class UserController extends Controller
         if ($isSelf && $user->hasRole('superadmin') && $validated['role'] !== 'superadmin') {
             $superadminCount = User::role('superadmin')->where('id', '!=', $user->id)->count();
             if ($superadminCount === 0) {
-                return redirect()->route('admin.users.index')
+                return to_route('admin.users.index')
                     ->with('warning', 'Data akun diperbarui, namun role Superadmin tidak dapat diubah karena Anda adalah satu-satunya Superadmin aktif.');
             }
         }
 
         $user->syncRoles([$validated['role']]);
 
-        return redirect()->route('admin.users.index')
+        return to_route('admin.users.index')
             ->with('success', "Data akun {$user->name} berhasil diperbarui.");
     }
 
@@ -315,7 +317,7 @@ class UserController extends Controller
         $userName = $user->name;
         $user->delete();
 
-        return redirect()->route('admin.users.index')
+        return to_route('admin.users.index')
             ->with('success', "Akun pengguna {$userName} berhasil dihapus.");
     }
 }

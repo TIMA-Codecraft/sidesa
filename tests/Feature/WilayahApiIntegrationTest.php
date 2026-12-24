@@ -52,7 +52,7 @@ class WilayahApiIntegrationTest extends TestCase
             ], 200),
         ]);
 
-        $service = app(WilayahService::class);
+        $service = resolve(WilayahService::class);
         $provinces = $service->getProvinces();
 
         $this->assertCount(2, $provinces);
@@ -91,7 +91,7 @@ class WilayahApiIntegrationTest extends TestCase
             ], 200),
         ]);
 
-        $service = app(WilayahService::class);
+        $service = resolve(WilayahService::class);
 
         $regencies = $service->getRegencies('32');
         $this->assertCount(1, $regencies);

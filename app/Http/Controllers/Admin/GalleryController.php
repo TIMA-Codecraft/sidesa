@@ -7,10 +7,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Content;
 use App\Models\GalleryPhoto;
-use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -30,7 +30,7 @@ class GalleryController extends Controller
             ->orderByDesc('id');
 
         if ($keyword) {
-            $query->where(function ($q) use ($keyword) {
+            $query->where(function ($q) use ($keyword): void {
                 $q->where('title', 'like', "%{$keyword}%")
                     ->orWhere('summary', 'like', "%{$keyword}%");
             });
@@ -39,7 +39,7 @@ class GalleryController extends Controller
         $perPage = $this->resolvePerPage($request, 12, [12, 24, 36, 48]);
         $galleries = $query->paginate($perPage)->withQueryString();
 
-        return view('admin.galleries.index', compact('galleries', 'keyword'));
+        return view('admin.galleries.index', ['galleries' => $galleries, 'keyword' => $keyword]);
     }
 
     /**
@@ -89,7 +89,7 @@ class GalleryController extends Controller
                 'cover_image' => $imageUrl,
             ],
             'status' => Content::STATUS_PUBLISHED,
-            'published_at' => Carbon::now(),
+            'published_at' => Date::now(),
         ]);
 
         // Simpan foto cover sebagai foto pertama di dalam album
@@ -99,7 +99,7 @@ class GalleryController extends Controller
             'sort_order' => 1,
         ]);
 
-        return redirect()->route('admin.galleries.index')
+        return to_route('admin.galleries.index')
             ->with('success', 'Album galeri foto berhasil dibuat.');
     }
 
@@ -112,7 +112,7 @@ class GalleryController extends Controller
 
         $gallery->load(['author', 'photos' => fn ($q) => $q->orderBy('sort_order')->orderBy('id')]);
 
-        return view('admin.galleries.show', compact('gallery'));
+        return view('admin.galleries.show', ['gallery' => $gallery]);
     }
 
     /**
@@ -156,7 +156,7 @@ class GalleryController extends Controller
             $gallery->update(['meta' => $meta]);
         }
 
-        return redirect()->route('admin.galleries.show', $gallery)
+        return to_route('admin.galleries.show', $gallery)
             ->with('success', 'Foto baru berhasil ditambahkan ke dalam album.');
     }
 
@@ -174,7 +174,7 @@ class GalleryController extends Controller
 
         $photo->delete();
 
-        return redirect()->route('admin.galleries.show', $gallery)
+        return to_route('admin.galleries.show', $gallery)
             ->with('success', 'Foto berhasil dihapus dari album.');
     }
 
@@ -193,7 +193,7 @@ class GalleryController extends Controller
         $gallery->photos()->delete();
         $gallery->delete();
 
-        return redirect()->route('admin.galleries.index')
+        return to_route('admin.galleries.index')
             ->with('success', 'Album galeri berhasil dihapus.');
     }
 }

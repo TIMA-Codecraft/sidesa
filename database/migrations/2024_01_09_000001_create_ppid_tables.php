@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         // 1. Tabel Dokumen Publik Desa (Daftar Informasi Publik - DIP Desa)
-        Schema::create('public_documents', function (Blueprint $table) {
+        Schema::create('public_documents', function (Blueprint $table): void {
             $table->id();
             $table->string('title', 255)->comment('Judul Dokumen Publik');
             $table->string('slug', 255)->unique();
@@ -36,7 +36,7 @@ return new class extends Migration
         });
 
         // 2. Tabel Permohonan Informasi Publik Daring (UU KIP No. 14/2008 & Perki No. 1/2018)
-        Schema::create('information_requests', function (Blueprint $table) {
+        Schema::create('information_requests', function (Blueprint $table): void {
             $table->id();
             $table->string('ticket_number', 30)->unique()->comment('Nomor Tiket: INF-YYYYMMDD-XXXX');
             $table->string('applicant_name', 255);
@@ -64,7 +64,7 @@ return new class extends Migration
         });
 
         // 3. Tabel Keberatan Atas Permohonan Informasi Publik
-        Schema::create('information_objections', function (Blueprint $table) {
+        Schema::create('information_objections', function (Blueprint $table): void {
             $table->id();
             $table->string('ticket_number', 30)->unique()->comment('Nomor Tiket: KBR-YYYYMMDD-XXXX');
             $table->foreignId('information_request_id')->constrained('information_requests')->cascadeOnDelete();

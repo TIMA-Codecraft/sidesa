@@ -2,14 +2,19 @@
 
 namespace App\Providers;
 
+use App\Http\ViewComposers\AdminSidebarComposer;
 use App\Models\Budget;
 use App\Models\Category;
 use App\Models\Content;
+use App\Models\Menu;
 use App\Models\PublicDocument;
 use App\Models\Setting;
+use App\Services\InstallerService;
 use App\Services\SitemapService;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -32,7 +37,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Pastikan APP_KEY tidak kosong agar EncryptCookies dan sesi installer berjalan normal tanpa error 500
         if (empty(config('app.key'))) {
-            $key = 'base64:'.base64_encode(\Illuminate\Support\Str::random(32));
+            $key = 'base64:'.base64_encode(Str::random(32));
             config(['app.key' => $key]);
 
             if (file_exists($envPath) && is_writable($envPath)) {
@@ -53,7 +58,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Inisialisasi Zona Waktu Indonesia secara dinamis dari Pengaturan Desa jika sistem sudah diinstal
-        if (\App\Services\InstallerService::isInstalled()) {
+        if (InstallerService::isInstalled()) {
             // Setting::get sudah dilapisi cache; tidak perlu query Schema terpisah
             $timezone = (string) Setting::get('timezone', config('app.timezone', 'Asia/Jakarta'));
             if (in_array($timezone, ['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura', 'Asia/Pontianak'], true)) {
@@ -63,7 +68,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // Daftarkan View Composer untuk Sidebar Dashboard Admin & Portal Warga
-        \Illuminate\Support\Facades\View::composer('admin.layouts.app', \App\Http\ViewComposers\AdminSidebarComposer::class);
+        View::composer('admin.layouts.app', AdminSidebarComposer::class);
 
         $this->registerSitemapCacheInvalidation();
     }
@@ -91,7 +96,7 @@ class AppServiceProvider extends ServiceProvider
         };
 
         // Menu tidak menggunakan SoftDeletes, jadi tidak ada event 'restored'.
-        \App\Models\Menu::saved($invalidateMenus);
-        \App\Models\Menu::deleted($invalidateMenus);
+        Menu::saved($invalidateMenus);
+        Menu::deleted($invalidateMenus);
     }
 }
