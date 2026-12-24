@@ -23,7 +23,7 @@ class VillageBoundaryController extends Controller
         $editId = $request->query('edit');
         $editingBoundary = $editId ? VillageBoundary::find($editId) : null;
 
-        return view('admin.map.boundaries.index', compact('boundaries', 'allBoundaries', 'editingBoundary'));
+        return view('admin.map.boundaries.index', ['boundaries' => $boundaries, 'allBoundaries' => $allBoundaries, 'editingBoundary' => $editingBoundary]);
     }
 
     /**
@@ -54,7 +54,7 @@ class VillageBoundaryController extends Controller
             'description' => $validated['description'] ?? null,
         ]);
 
-        return redirect()->route('admin.boundaries.index')
+        return to_route('admin.boundaries.index')
             ->with('success', 'Batas wilayah administratif berhasil ditambahkan.');
     }
 
@@ -86,7 +86,7 @@ class VillageBoundaryController extends Controller
             'description' => $validated['description'] ?? null,
         ]);
 
-        return redirect()->route('admin.boundaries.index')
+        return to_route('admin.boundaries.index')
             ->with('success', 'Batas wilayah berhasil diperbarui.');
     }
 
@@ -97,7 +97,7 @@ class VillageBoundaryController extends Controller
     {
         $boundary->delete();
 
-        return redirect()->route('admin.boundaries.index')
+        return to_route('admin.boundaries.index')
             ->with('success', 'Batas wilayah berhasil dihapus.');
     }
 }

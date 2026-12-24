@@ -9,7 +9,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as DomPdfInstance;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\Date;
 
 class FamilyPdfService
 {
@@ -46,8 +46,8 @@ class FamilyPdfService
             ? $kadesUser->metadata['nip']
             : null;
 
-        $downloadedByName = $downloadedBy ? $downloadedBy->name : 'Administrator Kependudukan';
-        $downloadedAt = Carbon::now()->isoFormat('D MMMM Y HH:mm:ss').' '.timezone_label();
+        $downloadedByName = $downloadedBy instanceof User ? $downloadedBy->name : 'Administrator Kependudukan';
+        $downloadedAt = Date::now()->isoFormat('D MMMM Y HH:mm:ss').' '.timezone_label();
 
         $data = [
             'family' => $family,
@@ -63,7 +63,7 @@ class FamilyPdfService
             'kadesNip' => $kadesNip,
             'downloadedByName' => $downloadedByName,
             'downloadedAt' => $downloadedAt,
-            'currentDateIndo' => Carbon::now()->isoFormat('D MMMM Y'),
+            'currentDateIndo' => Date::now()->isoFormat('D MMMM Y'),
         ];
 
         /** @var DomPdfInstance $pdf */

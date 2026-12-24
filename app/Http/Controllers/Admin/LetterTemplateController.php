@@ -8,10 +8,10 @@ use App\Http\Controllers\Controller;
 use App\Models\LetterTemplate;
 use App\Models\Resident;
 use App\Models\Setting;
-use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
 
 class LetterTemplateController extends Controller
 {
@@ -26,7 +26,7 @@ class LetterTemplateController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
-        return view('admin.letter_templates.index', compact('templates'));
+        return view('admin.letter_templates.index', ['templates' => $templates]);
     }
 
     /**
@@ -57,7 +57,7 @@ class LetterTemplateController extends Controller
 
         LetterTemplate::create($validated);
 
-        return redirect()->route('admin.letter-templates.index')
+        return to_route('admin.letter-templates.index')
             ->with('success', 'Template surat berhasil ditambahkan.');
     }
 
@@ -66,7 +66,7 @@ class LetterTemplateController extends Controller
      */
     public function edit(LetterTemplate $letterTemplate): View
     {
-        return view('admin.letter_templates.edit', compact('letterTemplate'));
+        return view('admin.letter_templates.edit', ['letterTemplate' => $letterTemplate]);
     }
 
     /**
@@ -89,7 +89,7 @@ class LetterTemplateController extends Controller
 
         $letterTemplate->update($validated);
 
-        return redirect()->route('admin.letter-templates.index')
+        return to_route('admin.letter-templates.index')
             ->with('success', 'Template surat berhasil diperbarui.');
     }
 
@@ -99,13 +99,13 @@ class LetterTemplateController extends Controller
     public function destroy(LetterTemplate $letterTemplate): RedirectResponse
     {
         if ($letterTemplate->requests()->exists()) {
-            return redirect()->route('admin.letter-templates.index')
+            return to_route('admin.letter-templates.index')
                 ->with('error', 'Template tidak dapat dihapus karena sudah memiliki riwayat permohonan surat.');
         }
 
         $letterTemplate->delete();
 
-        return redirect()->route('admin.letter-templates.index')
+        return to_route('admin.letter-templates.index')
             ->with('success', 'Template surat berhasil dihapus.');
     }
 
@@ -132,7 +132,7 @@ class LetterTemplateController extends Controller
             '[NIK]' => $sampleResident ? $sampleResident->nik : '3201011508900001',
             '[NO_KK]' => $sampleResident?->family?->family_card_number ?? '3201011202150001',
             '[TEMPAT_TANGGAL_LAHIR]' => $sampleResident
-                ? "{$sampleResident->birth_place}, ".($sampleResident->birth_date ? Carbon::parse($sampleResident->birth_date)->translatedFormat('d F Y') : '15 Agustus 1990')
+                ? "{$sampleResident->birth_place}, ".($sampleResident->birth_date ? Date::parse($sampleResident->birth_date)->translatedFormat('d F Y') : '15 Agustus 1990')
                 : 'Bogor, 15 Agustus 1990',
             '[JENIS_KELAMIN]' => ($sampleResident && $sampleResident->gender === 'P') ? 'Perempuan' : 'Laki-laki',
             '[AGAMA]' => $sampleResident->religion ?? 'Islam',
@@ -146,7 +146,7 @@ class LetterTemplateController extends Controller
             '[DUSUN]' => $sampleResident?->family?->hamlet ?? 'Dusun Sukamaju',
             '[KEPERLUAN]' => 'Contoh keperluan pengajuan surat dinas / administrasi warga',
             '[NOMOR_SURAT]' => "470/001/{$letterTemplate->code}/Ds/".date('Y'),
-            '[TANGGAL_SURAT]' => Carbon::now()->translatedFormat('d F Y'),
+            '[TANGGAL_SURAT]' => Date::now()->translatedFormat('d F Y'),
             '[NAMA_USAHA]' => 'Warung Kelontong Berkah Mandiri',
             '[BUSINESS_NAME]' => 'Warung Kelontong Berkah Mandiri',
             '[JENIS_USAHA]' => 'Warung Kelontong Berkah Mandiri',
@@ -164,16 +164,6 @@ class LetterTemplateController extends Controller
 
         $renderedContent = str_replace(array_keys($replacements), array_values($replacements), $letterTemplate->content_template);
 
-        return view('admin.letter_templates.preview', compact(
-            'letterTemplate',
-            'renderedContent',
-            'villageName',
-            'districtName',
-            'regencyName',
-            'villageAddress',
-            'postalCode',
-            'villagePhone',
-            'villageEmail'
-        ));
+        return view('admin.letter_templates.preview', ['letterTemplate' => $letterTemplate, 'renderedContent' => $renderedContent, 'villageName' => $villageName, 'districtName' => $districtName, 'regencyName' => $regencyName, 'villageAddress' => $villageAddress, 'postalCode' => $postalCode, 'villagePhone' => $villagePhone, 'villageEmail' => $villageEmail]);
     }
 }

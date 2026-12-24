@@ -18,7 +18,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('village_facilities', function (Blueprint $table) {
+        Schema::table('village_facilities', function (Blueprint $table): void {
             $table->boolean('is_village_asset')->default(false)->after('condition')->index();
             $table->enum('kib_type', [
                 'kib_a', // Tanah
@@ -48,7 +48,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('village_facilities', function (Blueprint $table) {
+        Schema::table('village_facilities', function (Blueprint $table): void {
             $table->dropIndex(['is_village_asset']);
             $table->dropIndex(['kib_type']);
             $table->dropIndex(['ownership_status']);

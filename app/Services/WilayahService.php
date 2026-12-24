@@ -38,7 +38,7 @@ class WilayahService
         // 1. Cek di Laravel Cache
         if (Cache::has($cacheKey)) {
             $cached = Cache::get($cacheKey);
-            if (is_array($cached) && ! empty($cached)) {
+            if (is_array($cached) && $cached !== []) {
                 return $cached;
             }
         }
@@ -47,7 +47,7 @@ class WilayahService
         if (File::exists($diskFile)) {
             $diskContent = (string) File::get($diskFile);
             $decoded = json_decode($diskContent, true);
-            if (is_array($decoded) && ! empty($decoded)) {
+            if (is_array($decoded) && $decoded !== []) {
                 Cache::put($cacheKey, $decoded, $this->cacheTtl);
 
                 return $decoded;
@@ -62,7 +62,7 @@ class WilayahService
 
             if ($response->successful()) {
                 $data = $response->json('data');
-                if (is_array($data) && ! empty($data)) {
+                if (is_array($data) && $data !== []) {
                     File::put($diskFile, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
                     Cache::put($cacheKey, $data, $this->cacheTtl);
 
@@ -90,7 +90,7 @@ class WilayahService
         // 1. Cek di Laravel Cache
         if (Cache::has($cacheKey)) {
             $cached = Cache::get($cacheKey);
-            if (is_array($cached) && ! empty($cached)) {
+            if (is_array($cached) && $cached !== []) {
                 return $cached;
             }
         }
@@ -99,7 +99,7 @@ class WilayahService
         if (File::exists($diskFile)) {
             $diskContent = (string) File::get($diskFile);
             $decoded = json_decode($diskContent, true);
-            if (is_array($decoded) && ! empty($decoded)) {
+            if (is_array($decoded) && $decoded !== []) {
                 Cache::put($cacheKey, $decoded, $this->cacheTtl);
 
                 return $decoded;
@@ -114,7 +114,7 @@ class WilayahService
 
             if ($response->successful()) {
                 $data = $response->json('data');
-                if (is_array($data) && ! empty($data)) {
+                if (is_array($data) && $data !== []) {
                     File::put($diskFile, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
                     Cache::put($cacheKey, $data, $this->cacheTtl);
 
@@ -142,7 +142,7 @@ class WilayahService
         // 1. Cek di Laravel Cache
         if (Cache::has($cacheKey)) {
             $cached = Cache::get($cacheKey);
-            if (is_array($cached) && ! empty($cached)) {
+            if (is_array($cached) && $cached !== []) {
                 return $cached;
             }
         }
@@ -151,7 +151,7 @@ class WilayahService
         if (File::exists($diskFile)) {
             $diskContent = (string) File::get($diskFile);
             $decoded = json_decode($diskContent, true);
-            if (is_array($decoded) && ! empty($decoded)) {
+            if (is_array($decoded) && $decoded !== []) {
                 Cache::put($cacheKey, $decoded, $this->cacheTtl);
 
                 return $decoded;
@@ -166,7 +166,7 @@ class WilayahService
 
             if ($response->successful()) {
                 $data = $response->json('data');
-                if (is_array($data) && ! empty($data)) {
+                if (is_array($data) && $data !== []) {
                     File::put($diskFile, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
                     Cache::put($cacheKey, $data, $this->cacheTtl);
 
@@ -194,7 +194,7 @@ class WilayahService
         // 1. Cek di Laravel Cache
         if (Cache::has($cacheKey)) {
             $cached = Cache::get($cacheKey);
-            if (is_array($cached) && ! empty($cached)) {
+            if (is_array($cached) && $cached !== []) {
                 return $cached;
             }
         }
@@ -203,7 +203,7 @@ class WilayahService
         if (File::exists($diskFile)) {
             $diskContent = (string) File::get($diskFile);
             $decoded = json_decode($diskContent, true);
-            if (is_array($decoded) && ! empty($decoded)) {
+            if (is_array($decoded) && $decoded !== []) {
                 Cache::put($cacheKey, $decoded, $this->cacheTtl);
 
                 return $decoded;
@@ -218,7 +218,7 @@ class WilayahService
 
             if ($response->successful()) {
                 $data = $response->json('data');
-                if (is_array($data) && ! empty($data)) {
+                if (is_array($data) && $data !== []) {
                     File::put($diskFile, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
                     Cache::put($cacheKey, $data, $this->cacheTtl);
 
@@ -245,7 +245,7 @@ class WilayahService
         // 1. Cek di Laravel Cache
         if (Cache::has($cacheKey)) {
             $cached = Cache::get($cacheKey);
-            if (is_array($cached) && ! empty($cached)) {
+            if (is_array($cached) && $cached !== []) {
                 return $cached;
             }
         }
@@ -254,7 +254,7 @@ class WilayahService
         if (File::exists($diskFile)) {
             $diskContent = (string) File::get($diskFile);
             $decoded = json_decode($diskContent, true);
-            if (is_array($decoded) && ! empty($decoded)) {
+            if (is_array($decoded) && $decoded !== []) {
                 Cache::put($cacheKey, $decoded, $this->cacheTtl);
 
                 return $decoded;
@@ -277,7 +277,7 @@ class WilayahService
             }
         }
 
-        if (! empty($allRegencies)) {
+        if ($allRegencies !== []) {
             File::put($diskFile, json_encode($allRegencies, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
             Cache::put($cacheKey, $allRegencies, $this->cacheTtl);
 

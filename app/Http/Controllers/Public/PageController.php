@@ -30,6 +30,6 @@ class PageController extends Controller
             ->orderBy('sort_order')
             ->get();
 
-        return theme_view('pages.show', compact('page', 'otherPages'));
+        return theme_view('pages.show', ['page' => $page, 'otherPages' => $otherPages]);
     }
 }

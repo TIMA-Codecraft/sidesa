@@ -27,14 +27,6 @@ class PopulationReportController extends Controller
         $economicStatuses = $this->statisticService->getEconomicStatusDistribution();
         $religions = $this->statisticService->getReligionDistribution();
 
-        return view('admin.reports.population', compact(
-            'summary',
-            'ageGroups',
-            'educations',
-            'occupations',
-            'hamlets',
-            'economicStatuses',
-            'religions'
-        ));
+        return view('admin.reports.population', ['summary' => $summary, 'ageGroups' => $ageGroups, 'educations' => $educations, 'occupations' => $occupations, 'hamlets' => $hamlets, 'economicStatuses' => $economicStatuses, 'religions' => $religions]);
     }
 }

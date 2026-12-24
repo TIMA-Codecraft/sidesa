@@ -25,7 +25,7 @@ class GalleryController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
-        return theme_view('galleries.index', compact('galleries'));
+        return theme_view('galleries.index', ['galleries' => $galleries]);
     }
 
     /**
@@ -49,6 +49,6 @@ class GalleryController extends Controller
             ->take(4)
             ->get();
 
-        return theme_view('galleries.show', compact('gallery', 'recentGalleries'));
+        return theme_view('galleries.show', ['gallery' => $gallery, 'recentGalleries' => $recentGalleries]);
     }
 }

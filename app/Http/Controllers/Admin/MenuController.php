@@ -34,7 +34,7 @@ class MenuController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('admin.menus.index', compact('menus', 'staticPages', 'parentMenus'));
+        return view('admin.menus.index', ['menus' => $menus, 'staticPages' => $staticPages, 'parentMenus' => $parentMenus]);
     }
 
     /**
@@ -74,7 +74,7 @@ class MenuController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        return redirect()->route('admin.menus.index')
+        return to_route('admin.menus.index')
             ->with('success', "Menu '{$validated['name']}' berhasil ditambahkan.");
     }
 
@@ -115,7 +115,7 @@ class MenuController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        return redirect()->route('admin.menus.index')
+        return to_route('admin.menus.index')
             ->with('success', "Menu '{$menu->name}' berhasil diperbarui.");
     }
 
@@ -127,7 +127,7 @@ class MenuController extends Controller
         $name = $menu->name;
         $menu->delete();
 
-        return redirect()->route('admin.menus.index')
+        return to_route('admin.menus.index')
             ->with('success', "Menu '{$name}' berhasil dihapus.");
     }
 }

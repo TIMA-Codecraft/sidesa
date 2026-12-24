@@ -90,7 +90,7 @@ trait Auditable
             }
 
             /** @var AuditService $auditService */
-            $auditService = app(AuditService::class);
+            $auditService = resolve(AuditService::class);
             $eventName = class_basename(static::class).$action;
             $entityType = $this->getAuditEntityType();
             $entityId = (string) $this->getKey();
@@ -138,7 +138,7 @@ trait Auditable
             }
 
             /** @var AuditService $auditService */
-            $auditService = app(AuditService::class);
+            $auditService = resolve(AuditService::class);
             $eventName = class_basename(static::class).$action;
             $entityType = $this->getAuditEntityType();
             $entityId = (string) $this->getKey();
@@ -156,8 +156,7 @@ trait Auditable
                 eventName: $eventName,
                 entityType: $entityType,
                 entityId: $entityId,
-                oldValues: null,
-                newValues: ! empty($details) ? $details : ['accessed_at' => now()->toIso8601String()],
+                newValues: $details !== [] ? $details : ['accessed_at' => now()->toIso8601String()],
                 context: new AuditLogContext(
                     actorId: $actorId,
                     ipAddress: $ipAddress,

@@ -27,7 +27,7 @@ class PpidSettingController extends Controller
             'ppid_service_hours' => Setting::get('ppid_service_hours', 'Senin - Kamis: 08.00 - 15.00 WIB, Jumat: 08.00 - 11.30 WIB'),
         ];
 
-        return view('admin.ppid.settings.index', compact('settings'));
+        return view('admin.ppid.settings.index', ['settings' => $settings]);
     }
 
     /**

@@ -9,7 +9,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as DomPdfInstance;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\Date;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class LetterPdfService
@@ -41,7 +41,7 @@ class LetterPdfService
         $qrBase64 = base64_encode((string) $qrSvg);
 
         // Cari Kepala Desa
-        $kadesUser = $letterRequest->kadesApprover ?? User::whereHas('roles', function ($q) {
+        $kadesUser = $letterRequest->kadesApprover ?? User::whereHas('roles', function ($q): void {
             $q->where('name', 'kades');
         })->first();
 
@@ -66,7 +66,7 @@ class LetterPdfService
             'kadesNip' => $letterRequest->signer_nip ?? $kadesNip,
             'dateFormatted' => $letterRequest->signed_at
                 ? $letterRequest->signed_at->translatedFormat('d F Y')
-                : Carbon::now()->translatedFormat('d F Y'),
+                : Date::now()->translatedFormat('d F Y'),
             'isCertifiedTte' => $letterRequest->isCertifiedTte(),
             'tteProvider' => $letterRequest->tte_provider_label,
             'certificateIssuer' => $letterRequest->certificate_issuer,

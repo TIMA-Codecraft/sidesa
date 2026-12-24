@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\Auditable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -141,15 +142,6 @@ class VillageFacility extends Model
         'asset_value',
     ];
 
-    protected $casts = [
-        'latitude' => 'float',
-        'longitude' => 'float',
-        'is_village_asset' => 'boolean',
-        'surface_area' => 'float',
-        'acquisition_year' => 'integer',
-        'asset_value' => 'float',
-    ];
-
     protected $appends = [
         'category_meta',
         'condition_label',
@@ -181,14 +173,14 @@ class VillageFacility extends Model
         return self::OWNERSHIP_STATUSES;
     }
 
-    public function getCategoryMetaAttribute(): array
+    protected function getCategoryMetaAttribute(): array
     {
         $categories = self::getCategories();
 
         return $categories[$this->category] ?? ['label' => ucfirst($this->category), 'icon' => '📍', 'color' => '#64748b'];
     }
 
-    public function getConditionLabelAttribute(): string
+    protected function getConditionLabelAttribute(): string
     {
         return match ($this->condition) {
             'baik' => 'Kondisi Baik',
@@ -198,7 +190,7 @@ class VillageFacility extends Model
         };
     }
 
-    public function getKibMetaAttribute(): ?array
+    protected function getKibMetaAttribute(): ?array
     {
         if (! $this->kib_type) {
             return null;
@@ -207,7 +199,7 @@ class VillageFacility extends Model
         return self::KIB_METAS[$this->kib_type] ?? null;
     }
 
-    public function getOwnershipMetaAttribute(): ?array
+    protected function getOwnershipMetaAttribute(): ?array
     {
         if (! $this->ownership_status) {
             return null;
@@ -216,7 +208,7 @@ class VillageFacility extends Model
         return self::OWNERSHIP_STATUSES[$this->ownership_status] ?? null;
     }
 
-    public function getFormattedAssetValueAttribute(): ?string
+    protected function getFormattedAssetValueAttribute(): ?string
     {
         if ($this->asset_value === null) {
             return null;
@@ -228,7 +220,8 @@ class VillageFacility extends Model
     /**
      * Scope untuk memfilter fasilitas yang berstatus aset milik desa.
      */
-    public function scopeVillageAssets(Builder $query): Builder
+    #[Scope]
+    protected function villageAssets(Builder $query): Builder
     {
         return $query->where('is_village_asset', true);
     }
@@ -236,7 +229,8 @@ class VillageFacility extends Model
     /**
      * Scope untuk memfilter berdasarkan klasifikasi KIB.
      */
-    public function scopeKib(Builder $query, string $kibType): Builder
+    #[Scope]
+    protected function kib(Builder $query, string $kibType): Builder
     {
         return $query->where('kib_type', $kibType);
     }
@@ -244,8 +238,21 @@ class VillageFacility extends Model
     /**
      * Scope untuk memfilter berdasarkan status hak kepemilikan.
      */
-    public function scopeOwnership(Builder $query, string $status): Builder
+    #[Scope]
+    protected function ownership(Builder $query, string $status): Builder
     {
         return $query->where('ownership_status', $status);
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'latitude' => 'float',
+            'longitude' => 'float',
+            'is_village_asset' => 'boolean',
+            'surface_area' => 'float',
+            'acquisition_year' => 'integer',
+            'asset_value' => 'float',
+        ];
     }
 }

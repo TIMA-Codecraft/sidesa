@@ -23,39 +23,33 @@ class ContentEngineServiceProvider extends ServiceProvider
     public function register(): void
     {
         // 1. Bind SlugGenerator
-        $this->app->singleton(SlugGeneratorInterface::class, function () {
-            return new NativeSlugGenerator;
-        });
+        $this->app->singleton(fn (): SlugGeneratorInterface => new NativeSlugGenerator);
 
         // 2. Bind ContentRepository ke PdoContentRepository
-        $this->app->singleton(ContentRepositoryInterface::class, function () {
+        $this->app->singleton(function (): ContentRepositoryInterface {
             $pdo = DB::connection()->getPdo();
 
             return new PdoContentRepository($pdo, 'contents');
         });
 
         // 3. Bind CategoryRepository ke PdoCategoryRepository
-        $this->app->singleton(CategoryRepositoryInterface::class, function () {
+        $this->app->singleton(function (): CategoryRepositoryInterface {
             $pdo = DB::connection()->getPdo();
 
             return new PdoCategoryRepository($pdo, 'categories', 'content_category');
         });
 
         // 4. Bind ContentService
-        $this->app->singleton(ContentService::class, function ($app) {
-            return new ContentService(
-                contentRepository: $app->make(ContentRepositoryInterface::class),
-                slugGenerator: $app->make(SlugGeneratorInterface::class)
-            );
-        });
+        $this->app->singleton(fn ($app): ContentService => new ContentService(
+            contentRepository: $app->make(ContentRepositoryInterface::class),
+            slugGenerator: $app->make(SlugGeneratorInterface::class)
+        ));
 
         // 5. Bind CategoryService
-        $this->app->singleton(CategoryService::class, function ($app) {
-            return new CategoryService(
-                categoryRepository: $app->make(CategoryRepositoryInterface::class),
-                slugGenerator: $app->make(SlugGeneratorInterface::class)
-            );
-        });
+        $this->app->singleton(fn ($app): CategoryService => new CategoryService(
+            categoryRepository: $app->make(CategoryRepositoryInterface::class),
+            slugGenerator: $app->make(SlugGeneratorInterface::class)
+        ));
     }
 
     /**

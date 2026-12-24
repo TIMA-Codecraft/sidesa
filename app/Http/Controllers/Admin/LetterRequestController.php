@@ -42,10 +42,10 @@ class LetterRequestController extends Controller
         }
 
         if ($keyword) {
-            $query->where(function ($q) use ($keyword) {
+            $query->where(function ($q) use ($keyword): void {
                 $q->where('request_number', 'like', "%{$keyword}%")
                     ->orWhere('letter_number', 'like', "%{$keyword}%")
-                    ->orWhereHas('resident', function ($resQuery) use ($keyword) {
+                    ->orWhereHas('resident', function ($resQuery) use ($keyword): void {
                         $resQuery->where('name', 'like', "%{$keyword}%")
                             ->orWhere('nik', 'like', "%{$keyword}%");
                     });
@@ -65,14 +65,7 @@ class LetterRequestController extends Controller
             'rejected' => LetterRequest::where('status', LetterRequest::STATUS_REJECTED)->count(),
         ];
 
-        return view('admin.letter_requests.index', compact(
-            'requests',
-            'templates',
-            'status',
-            'templateId',
-            'keyword',
-            'counts'
-        ));
+        return view('admin.letter_requests.index', ['requests' => $requests, 'templates' => $templates, 'status' => $status, 'templateId' => $templateId, 'keyword' => $keyword, 'counts' => $counts]);
     }
 
     /**
@@ -93,7 +86,7 @@ class LetterRequestController extends Controller
         $previewContent = $this->letterService->parseTemplateContent($letterRequest);
         $suggestedLetterNumber = $letterRequest->letter_number ?: $this->letterService->generateOfficialLetterNumber($letterRequest);
 
-        return view('admin.letter_requests.show', compact('letterRequest', 'previewContent', 'suggestedLetterNumber'));
+        return view('admin.letter_requests.show', ['letterRequest' => $letterRequest, 'previewContent' => $previewContent, 'suggestedLetterNumber' => $suggestedLetterNumber]);
     }
 
     /**
@@ -116,7 +109,7 @@ class LetterRequestController extends Controller
             $request->input('notes')
         );
 
-        return redirect()->route('admin.letter-requests.show', $letterRequest)
+        return to_route('admin.letter-requests.show', $letterRequest)
             ->with('success', 'Permohonan surat berhasil diverifikasi pada tingkat RT/RW.');
     }
 
@@ -140,7 +133,7 @@ class LetterRequestController extends Controller
             $request->input('bypass_notes')
         );
 
-        return redirect()->route('admin.letter-requests.show', $letterRequest)
+        return to_route('admin.letter-requests.show', $letterRequest)
             ->with('success', 'Verifikasi RT/RW berhasil di-bypass oleh staf dan berkas diteruskan ke Kepala Desa.');
     }
 
@@ -164,7 +157,7 @@ class LetterRequestController extends Controller
             $request->input('notes')
         );
 
-        return redirect()->route('admin.letter-requests.show', $letterRequest)
+        return to_route('admin.letter-requests.show', $letterRequest)
             ->with('success', 'Permohonan surat berhasil diverifikasi oleh Staf Desa dan diteruskan ke Kepala Desa.');
     }
 
@@ -190,7 +183,7 @@ class LetterRequestController extends Controller
             $request->input('letter_number')
         );
 
-        return redirect()->route('admin.letter-requests.show', $letterRequest)
+        return to_route('admin.letter-requests.show', $letterRequest)
             ->with('success', 'Surat berhasil disahkan dan ditandatangani secara elektronik (TTE) oleh Kepala Desa.');
     }
 
@@ -213,7 +206,7 @@ class LetterRequestController extends Controller
             $request->input('rejection_reason')
         );
 
-        return redirect()->route('admin.letter-requests.show', $letterRequest)
+        return to_route('admin.letter-requests.show', $letterRequest)
             ->with('success', 'Permohonan surat telah ditolak.');
     }
 

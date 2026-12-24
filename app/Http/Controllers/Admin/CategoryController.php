@@ -42,7 +42,7 @@ class CategoryController extends Controller
             'tags' => Category::tags()->count(),
         ];
 
-        return view('admin.categories.index', compact('categories', 'counts', 'type'));
+        return view('admin.categories.index', ['categories' => $categories, 'counts' => $counts, 'type' => $type]);
     }
 
     /**
@@ -76,7 +76,7 @@ class CategoryController extends Controller
 
         $label = $validated['type'] === 'tag' ? 'Tag' : 'Kategori';
 
-        return redirect()->route('admin.categories.index')
+        return to_route('admin.categories.index')
             ->with('success', "{$label} '{$validated['name']}' berhasil ditambahkan.");
     }
 
@@ -99,7 +99,7 @@ class CategoryController extends Controller
 
         $label = $validated['type'] === 'tag' ? 'Tag' : 'Kategori';
 
-        return redirect()->route('admin.categories.index')
+        return to_route('admin.categories.index')
             ->with('success', "{$label} '{$category->name}' berhasil diperbarui.");
     }
 
@@ -115,7 +115,7 @@ class CategoryController extends Controller
         $category->contents()->detach();
         $category->delete();
 
-        return redirect()->route('admin.categories.index')
+        return to_route('admin.categories.index')
             ->with('success', "{$label} '{$name}' berhasil dihapus.");
     }
 }

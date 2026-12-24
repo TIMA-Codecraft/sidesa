@@ -19,7 +19,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('letter_requests', function (Blueprint $table) {
+        Schema::table('letter_requests', function (Blueprint $table): void {
             $table->enum('signature_type', ['uncertified', 'certified'])->default('certified')->after('signed_at')->index();
             $table->string('tte_provider', 50)->default('bsre_bssn')->after('signature_type')->index();
             $table->string('certificate_issuer', 255)->nullable()->after('tte_provider');
@@ -40,7 +40,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('letter_requests', function (Blueprint $table) {
+        Schema::table('letter_requests', function (Blueprint $table): void {
             $table->dropIndex(['signature_type']);
             $table->dropIndex(['tte_provider']);
             $table->dropIndex(['certificate_serial_number']);

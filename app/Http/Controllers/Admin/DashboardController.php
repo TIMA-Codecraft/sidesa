@@ -21,6 +21,6 @@ class DashboardController extends Controller
     {
         $stats = $this->statisticService->getSummaryDashboard();
 
-        return view('admin.dashboard.index', compact('stats'));
+        return view('admin.dashboard.index', ['stats' => $stats]);
     }
 }

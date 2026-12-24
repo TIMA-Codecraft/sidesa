@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BudgetController as AdminBudgetController;
@@ -29,6 +31,7 @@ use App\Http\Controllers\Admin\WilayahApiController;
 use App\Http\Controllers\Auth\CitizenRegisterController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Citizen\CitizenLetterController;
+use App\Http\Controllers\InstallerController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\ArticleController as PublicArticleController;
 use App\Http\Controllers\Public\BudgetController as PublicBudgetController;
@@ -48,20 +51,20 @@ use Illuminate\Support\Facades\Route;
 */
 
 // --- Rute Wizard Instalasi Sistem (Mirip WordPress Installer) ---
-Route::prefix('install')->name('installer.')->middleware('redirect.installed')->group(function () {
-    Route::get('/', [\App\Http\Controllers\InstallerController::class, 'index'])->name('index');
-    Route::get('/database', [\App\Http\Controllers\InstallerController::class, 'database'])->name('database');
-    Route::post('/database', [\App\Http\Controllers\InstallerController::class, 'storeDatabase'])->name('database.store');
-    Route::get('/setup', [\App\Http\Controllers\InstallerController::class, 'setup'])->name('setup');
-    Route::post('/process', [\App\Http\Controllers\InstallerController::class, 'process'])->name('process');
-    Route::get('/completed', [\App\Http\Controllers\InstallerController::class, 'completed'])->name('completed');
+Route::prefix('install')->name('installer.')->middleware('redirect.installed')->group(function (): void {
+    Route::get('/', [InstallerController::class, 'index'])->name('index');
+    Route::get('/database', [InstallerController::class, 'database'])->name('database');
+    Route::post('/database', [InstallerController::class, 'storeDatabase'])->name('database.store');
+    Route::get('/setup', [InstallerController::class, 'setup'])->name('setup');
+    Route::post('/process', [InstallerController::class, 'process'])->name('process');
+    Route::get('/completed', [InstallerController::class, 'completed'])->name('completed');
 
     // API Wilayah untuk Wizard Installer
-    Route::prefix('wilayah')->name('wilayah.')->group(function () {
-        Route::get('/provinces', [\App\Http\Controllers\InstallerController::class, 'wilayahProvinces'])->name('provinces');
-        Route::get('/regencies/{provinceCode}', [\App\Http\Controllers\InstallerController::class, 'wilayahRegencies'])->name('regencies');
-        Route::get('/districts/{regencyCode}', [\App\Http\Controllers\InstallerController::class, 'wilayahDistricts'])->name('districts');
-        Route::get('/villages/{districtCode}', [\App\Http\Controllers\InstallerController::class, 'wilayahVillages'])->name('villages');
+    Route::prefix('wilayah')->name('wilayah.')->group(function (): void {
+        Route::get('/provinces', [InstallerController::class, 'wilayahProvinces'])->name('provinces');
+        Route::get('/regencies/{provinceCode}', [InstallerController::class, 'wilayahRegencies'])->name('regencies');
+        Route::get('/districts/{regencyCode}', [InstallerController::class, 'wilayahDistricts'])->name('districts');
+        Route::get('/villages/{districtCode}', [InstallerController::class, 'wilayahVillages'])->name('villages');
     });
 });
 
@@ -81,7 +84,7 @@ Route::get('/peta', [PublicMapController::class, 'index'])->name('map.index');
 Route::get('/verify/letter/{qrToken}', [LetterVerificationController::class, 'verify'])->name('verify.letter');
 
 // --- Layanan PPID Desa (Keterbukaan Informasi Publik - UU 14/2008 & Perki 1/2018) ---
-Route::prefix('ppid')->name('public.ppid.')->group(function () {
+Route::prefix('ppid')->name('public.ppid.')->group(function (): void {
     Route::get('/', [PublicPpidController::class, 'index'])->name('index');
     Route::get('/dokumen', [PublicPpidController::class, 'documents'])->name('documents');
     Route::get('/dokumen/{publicDocument}/download', [PublicPpidController::class, 'downloadDocument'])->name('documents.download');
@@ -95,7 +98,7 @@ Route::prefix('ppid')->name('public.ppid.')->group(function () {
 });
 
 // --- Rute Otentikasi ---
-Route::middleware('guest')->group(function () {
+Route::middleware('guest')->group(function (): void {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->name('login.post');
     Route::get('/register', [CitizenRegisterController::class, 'showRegistrationForm'])->name('register');
@@ -104,7 +107,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
 
 // --- Rute Profil Pengguna (Semua Akun Terotentikasi) ---
-Route::middleware('auth')->group(function () {
+Route::middleware('auth')->group(function (): void {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
@@ -114,7 +117,7 @@ Route::middleware('auth')->group(function () {
 Route::prefix('citizen')
     ->name('citizen.')
     ->middleware(['auth'])
-    ->group(function () {
+    ->group(function (): void {
         Route::get('/letters', [CitizenLetterController::class, 'index'])->name('letters.index');
         Route::get('/letters/create', [CitizenLetterController::class, 'create'])->name('letters.create');
         Route::post('/letters', [CitizenLetterController::class, 'store'])->name('letters.store');
@@ -126,7 +129,7 @@ Route::prefix('citizen')
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'admin'])
-    ->group(function () {
+    ->group(function (): void {
         // Dashboard
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
@@ -206,7 +209,7 @@ Route::prefix('admin')
         Route::post('/settings', [SiteSettingController::class, 'update'])->name('settings.update');
 
         // API Wilayah Indonesia (wilayah.id proxy & cache)
-        Route::prefix('api/wilayah')->name('api.wilayah.')->group(function () {
+        Route::prefix('api/wilayah')->name('api.wilayah.')->group(function (): void {
             Route::get('/provinces', [WilayahApiController::class, 'provinces'])->name('provinces');
             Route::get('/regencies/{provinceCode}', [WilayahApiController::class, 'regencies'])->name('regencies');
             Route::get('/districts/{regencyCode}', [WilayahApiController::class, 'districts'])->name('districts');
@@ -215,7 +218,7 @@ Route::prefix('admin')
         });
 
         // Konfigurasi Pengguna & Role (Khusus Superadmin)
-        Route::middleware('role:superadmin')->group(function () {
+        Route::middleware('role:superadmin')->group(function (): void {
             Route::patch('/users/{user}/toggle-status', [AdminUserController::class, 'toggleStatus'])->name('users.toggle-status');
             Route::resource('users', AdminUserController::class);
             Route::get('/roles', [AdminRoleController::class, 'index'])->name('roles.index');

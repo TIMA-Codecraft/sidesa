@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('village_boundaries', function (Blueprint $table) {
+        Schema::create('village_boundaries', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
             $table->enum('type', ['village', 'dusun', 'rw', 'rt'])->default('dusun')->index();
@@ -22,7 +22,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('village_facilities', function (Blueprint $table) {
+        Schema::create('village_facilities', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
             $table->enum('category', [

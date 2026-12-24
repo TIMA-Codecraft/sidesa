@@ -8,10 +8,10 @@ use App\Models\Budget;
 use App\Models\Category;
 use App\Models\Content;
 use App\Models\PublicDocument;
-use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Date;
 
 class SitemapService
 {
@@ -24,9 +24,7 @@ class SitemapService
      */
     public function xml(): string
     {
-        return Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function (): string {
-            return view('public.sitemap', ['urls' => $this->urls()])->render();
-        });
+        return Cache::remember(self::CACHE_KEY, self::CACHE_TTL, fn (): string => view('public.sitemap', ['urls' => $this->urls()])->render());
     }
 
     /**
@@ -119,7 +117,7 @@ class SitemapService
     {
         $timestamp = $query->max('updated_at');
 
-        return $this->lastmod($timestamp !== null ? Carbon::parse($timestamp) : null);
+        return $this->lastmod($timestamp !== null ? Date::parse($timestamp) : null);
     }
 
     /**

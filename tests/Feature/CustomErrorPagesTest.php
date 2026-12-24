@@ -67,7 +67,7 @@ class CustomErrorPagesTest extends TestCase
     public function test_public_403_page_renders_theme_view(): void
     {
         // Route public yang memicu abort(403)
-        $response = $this->get('/citizen/letters/create');
+        $this->get('/citizen/letters/create');
         // Saat guest mencoba mengakses rute warga, diarahkan atau jika abort(403)
         // Kita uji langsung dengan route closure testing jika diperlukan atau via middleware
         $this->assertTrue(view()->exists('themes.default.errors.403'));

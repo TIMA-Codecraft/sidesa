@@ -13,7 +13,7 @@ class AdminAccess
     /**
      * Memastikan akses area admin hanya untuk Superadmin, Kepala Desa, dan Perangkat Desa.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -26,7 +26,7 @@ class AdminAccess
         if (! $user->is_active) {
             auth()->logout();
 
-            return redirect()->route('login')->withErrors([
+            return to_route('login')->withErrors([
                 'email' => 'Akun Anda dinonaktifkan oleh administrator.',
             ]);
         }

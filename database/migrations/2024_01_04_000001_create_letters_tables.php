@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('letter_templates', function (Blueprint $table) {
+        Schema::create('letter_templates', function (Blueprint $table): void {
             $table->id();
             $table->string('code', 30)->unique()->comment('Kode unik template, cth: SKTM, SKCK, DOMISILI');
             $table->string('name', 150)->comment('Nama resmi surat, cth: Surat Keterangan Tidak Mampu');
@@ -27,7 +27,7 @@ return new class extends Migration
             $table->index('is_active');
         });
 
-        Schema::create('letter_requests', function (Blueprint $table) {
+        Schema::create('letter_requests', function (Blueprint $table): void {
             $table->id();
             $table->string('request_number', 40)->unique()->comment('Nomor unik permohonan, cth: REQ-20261004-0001');
             $table->string('letter_number', 80)->nullable()->comment('Nomor registrasi surat resmi dari desa');

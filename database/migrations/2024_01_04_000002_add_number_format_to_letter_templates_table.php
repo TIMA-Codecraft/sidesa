@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('letter_templates', function (Blueprint $table) {
+        Schema::table('letter_templates', function (Blueprint $table): void {
             $table->string('number_format', 120)
                 ->nullable()
                 ->after('code')
@@ -26,7 +26,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('letter_templates', function (Blueprint $table) {
+        Schema::table('letter_templates', function (Blueprint $table): void {
             $table->dropColumn('number_format');
         });
     }

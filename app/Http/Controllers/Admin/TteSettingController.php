@@ -19,7 +19,7 @@ class TteSettingController extends Controller
      */
     public function index(): View
     {
-        $kadesUser = User::whereHas('roles', function ($q) {
+        $kadesUser = User::whereHas('roles', function ($q): void {
             $q->where('name', 'kades');
         })->first();
 
@@ -33,7 +33,7 @@ class TteSettingController extends Controller
 
         $regulations = Config::get('tte.regulations', []);
 
-        return view('admin.tte_settings.index', compact('settings', 'kadesUser', 'regulations'));
+        return view('admin.tte_settings.index', ['settings' => $settings, 'kadesUser' => $kadesUser, 'regulations' => $regulations]);
     }
 
     /**
@@ -55,7 +55,7 @@ class TteSettingController extends Controller
         Setting::set('tte_bsre_issuer', $validated['tte_bsre_issuer'], 'tte', 'Penerbit Sertifikat BSrE');
         Setting::set('tte_sandbox_mode', $request->boolean('tte_sandbox_mode') ? '1' : '0', 'tte', 'Mode Sandbox BSrE');
 
-        return redirect()->route('admin.tte-settings.index')
+        return to_route('admin.tte-settings.index')
             ->with('success', 'Konfigurasi TTE Tersertifikasi (BSrE BSSN) berhasil diperbarui.');
     }
 }

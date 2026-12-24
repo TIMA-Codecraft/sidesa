@@ -28,6 +28,6 @@ class HomeController extends Controller
             ->take(4)
             ->get();
 
-        return theme_view('home', compact('latestArticles', 'featuredPages'));
+        return theme_view('home', ['latestArticles' => $latestArticles, 'featuredPages' => $featuredPages]);
     }
 }

@@ -29,8 +29,8 @@ class ResidentMutationController extends Controller
 
         $mutations = ResidentMutation::with(['resident.family', 'creator'])
             ->when($type, fn ($q) => $q->where('type', $type))
-            ->when($keyword, function ($q) use ($keyword) {
-                $q->whereHas('resident', function ($rq) use ($keyword) {
+            ->when($keyword, function ($q) use ($keyword): void {
+                $q->whereHas('resident', function ($rq) use ($keyword): void {
                     $rq->where('name', 'like', "%{$keyword}%")
                         ->orWhere('nik', 'like', "%{$keyword}%");
                 });
@@ -39,7 +39,7 @@ class ResidentMutationController extends Controller
             ->paginate($this->resolvePerPage($request, 15))
             ->withQueryString();
 
-        return view('admin.mutations.index', compact('mutations', 'type', 'keyword'));
+        return view('admin.mutations.index', ['mutations' => $mutations, 'type' => $type, 'keyword' => $keyword]);
     }
 
     /**
@@ -51,7 +51,7 @@ class ResidentMutationController extends Controller
         $residents = Resident::active()->select('id', 'nik', 'name')->orderBy('name')->get();
         $families = Family::select('id', 'family_card_number', 'address', 'rt', 'rw')->get();
 
-        return view('admin.mutations.create', compact('type', 'residents', 'families'));
+        return view('admin.mutations.create', ['type' => $type, 'residents' => $residents, 'families' => $families]);
     }
 
     /**
@@ -108,7 +108,7 @@ class ResidentMutationController extends Controller
 
             $this->mutationService->recordBirth($residentData, $mutationData, $userId);
 
-            return redirect()->route('admin.mutations.index')
+            return to_route('admin.mutations.index')
                 ->with('success', 'Peristiwa kelahiran berhasil dicatat dan penduduk baru ditambahkan ke sistem.');
         }
 
@@ -126,7 +126,7 @@ class ResidentMutationController extends Controller
 
             $this->mutationService->recordDeath((int) $validated['resident_id'], $validated, $userId);
 
-            return redirect()->route('admin.mutations.index')
+            return to_route('admin.mutations.index')
                 ->with('success', 'Peristiwa kematian berhasil dicatat dan status kependudukan diperbarui.');
         }
 
@@ -149,11 +149,11 @@ class ResidentMutationController extends Controller
 
             $this->mutationService->recordMovedOut((int) $validated['resident_id'], $validated, $userId);
 
-            return redirect()->route('admin.mutations.index')
+            return to_route('admin.mutations.index')
                 ->with('success', 'Peristiwa pindah keluar berhasil dicatat.');
         }
 
-        return redirect()->route('admin.mutations.index')
+        return to_route('admin.mutations.index')
             ->with('error', 'Tipe mutasi tidak dikenali.');
     }
 }

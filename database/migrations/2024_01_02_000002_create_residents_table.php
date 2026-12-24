@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('residents', function (Blueprint $table) {
+        Schema::create('residents', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('family_id')->nullable()->constrained('families')->onDelete('set null');
             $table->string('nik', 16)->unique()->comment('Nomor Induk Kependudukan 16 digit');
@@ -40,7 +40,7 @@ return new class extends Migration
         });
 
         // Tambahkan foreign key head_of_family_id ke tabel families
-        Schema::table('families', function (Blueprint $table) {
+        Schema::table('families', function (Blueprint $table): void {
             $table->foreign('head_of_family_id')->references('id')->on('residents')->onDelete('set null');
         });
     }
@@ -50,7 +50,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('families', function (Blueprint $table) {
+        Schema::table('families', function (Blueprint $table): void {
             $table->dropForeign(['head_of_family_id']);
         });
 

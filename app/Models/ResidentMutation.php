@@ -30,14 +30,10 @@ class ResidentMutation extends Model
         'created_by',
     ];
 
-    protected $casts = [
-        'date' => 'date',
-    ];
-
     /**
      * Mendapatkan alamat tujuan mutasi lengkap terformat.
      */
-    public function getFormattedTargetAddressAttribute(): ?string
+    protected function getFormattedTargetAddressAttribute(): ?string
     {
         $parts = array_filter([
             $this->target_address,
@@ -47,7 +43,7 @@ class ResidentMutation extends Model
             $this->target_province,
         ]);
 
-        return ! empty($parts) ? implode(', ', $parts) : null;
+        return $parts !== [] ? implode(', ', $parts) : null;
     }
 
     /**
@@ -69,7 +65,7 @@ class ResidentMutation extends Model
     /**
      * Label tipe mutasi dalam Bahasa Indonesia.
      */
-    public function getTypeLabelAttribute(): string
+    protected function getTypeLabelAttribute(): string
     {
         return match ($this->type) {
             'birth' => 'Kelahiran',
@@ -83,7 +79,7 @@ class ResidentMutation extends Model
     /**
      * Badge warna untuk UI.
      */
-    public function getTypeBadgeClassAttribute(): string
+    protected function getTypeBadgeClassAttribute(): string
     {
         return match ($this->type) {
             'birth' => 'bg-emerald-100 text-emerald-800',
@@ -92,5 +88,12 @@ class ResidentMutation extends Model
             'moved_in' => 'bg-blue-100 text-blue-800',
             default => 'bg-gray-100 text-gray-800',
         };
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'date' => 'date',
+        ];
     }
 }

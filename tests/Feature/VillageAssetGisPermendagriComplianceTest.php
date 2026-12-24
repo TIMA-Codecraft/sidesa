@@ -78,7 +78,7 @@ class VillageAssetGisPermendagriComplianceTest extends TestCase
     {
         $response = $this->actingAs($this->superadmin)->get('/admin/facilities');
         $response->assertStatus(200);
-        $response->assertSee('Fasilitas Umum & Infrastruktur Desa', false);
+        $response->assertSeeHtml('Fasilitas Umum & Infrastruktur Desa');
         $response->assertSee('Permendagri 1/2016');
         $response->assertSee('KIB-C.001.1985');
 

@@ -8,8 +8,9 @@ use App\Models\LetterRequest;
 use App\Models\LetterTemplate;
 use App\Models\Resident;
 use App\Models\User;
-use Carbon\Carbon;
+use App\Services\LetterService;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 
 class LetterRequestSeeder extends Seeder
@@ -47,8 +48,8 @@ class LetterRequestSeeder extends Seeder
                     'extra_data' => ['school_or_institution' => 'Universitas Indonesia'],
                     'status' => LetterRequest::STATUS_PENDING_RT,
                     'qr_token' => Str::random(32),
-                    'created_at' => Carbon::now()->subHours(2),
-                    'updated_at' => Carbon::now()->subHours(2),
+                    'created_at' => Date::now()->subHours(2),
+                    'updated_at' => Date::now()->subHours(2),
                 ]
             );
         }
@@ -64,12 +65,12 @@ class LetterRequestSeeder extends Seeder
                     'purpose' => 'Persyaratan pendaftaran seleksi Calon Pegawai Negeri Sipil (CPNS)',
                     'extra_data' => [],
                     'status' => LetterRequest::STATUS_PENDING_STAFF,
-                    'rt_verified_at' => Carbon::now()->subHours(5),
+                    'rt_verified_at' => Date::now()->subHours(5),
                     'rt_verified_by' => $rtUser?->id,
                     'rt_notes' => 'Warga berdomisili tetap dan berkelakuan baik di lingkungan RT 001.',
                     'qr_token' => Str::random(32),
-                    'created_at' => Carbon::now()->subHours(6),
-                    'updated_at' => Carbon::now()->subHours(5),
+                    'created_at' => Date::now()->subHours(6),
+                    'updated_at' => Date::now()->subHours(5),
                 ]
             );
         }
@@ -89,15 +90,15 @@ class LetterRequestSeeder extends Seeder
                         'business_since' => '2021',
                     ],
                     'status' => LetterRequest::STATUS_PENDING_KADES,
-                    'rt_verified_at' => Carbon::now()->subHours(8),
+                    'rt_verified_at' => Date::now()->subHours(8),
                     'rt_verified_by' => $rtUser?->id,
                     'rt_notes' => 'Lokasi usaha aktif dan benar berada di RT 001.',
-                    'staff_verified_at' => Carbon::now()->subHours(4),
+                    'staff_verified_at' => Date::now()->subHours(4),
                     'staff_verified_by' => $staffUser?->id,
                     'staff_notes' => 'Berkas persyaratan fotokopi KTP, KK, dan foto tempat usaha lengkap.',
                     'qr_token' => Str::random(32),
-                    'created_at' => Carbon::now()->subHours(9),
-                    'updated_at' => Carbon::now()->subHours(4),
+                    'created_at' => Date::now()->subHours(9),
+                    'updated_at' => Date::now()->subHours(4),
                 ]
             );
         }
@@ -114,7 +115,7 @@ class LetterRequestSeeder extends Seeder
             ]);
             $dummyReq->setRelation('template', $domisili);
             $dummyReq->setRelation('resident', $resident);
-            $finalContent = app(\App\Services\LetterService::class)->parseTemplateContent($dummyReq);
+            $finalContent = resolve(LetterService::class)->parseTemplateContent($dummyReq);
 
             LetterRequest::updateOrCreate(
                 ['request_number' => 'REQ-20261001-0004'],
@@ -127,19 +128,19 @@ class LetterRequestSeeder extends Seeder
                     'extra_data' => [],
                     'final_content' => $finalContent,
                     'status' => LetterRequest::STATUS_APPROVED,
-                    'rt_verified_at' => Carbon::now()->subDays(2),
+                    'rt_verified_at' => Date::now()->subDays(2),
                     'rt_verified_by' => $rtUser?->id,
                     'rt_notes' => 'Data domisili sesuai kartu keluarga.',
-                    'staff_verified_at' => Carbon::now()->subDays(2)->addHours(2),
+                    'staff_verified_at' => Date::now()->subDays(2)->addHours(2),
                     'staff_verified_by' => $staffUser?->id,
                     'staff_notes' => 'Berkas valid.',
-                    'kades_approved_at' => Carbon::now()->subDays(2)->addHours(4),
+                    'kades_approved_at' => Date::now()->subDays(2)->addHours(4),
                     'kades_approved_by' => $kadesUser?->id,
                     'kades_notes' => 'Disetujui dan ditandatangani secara elektronik.',
                     'qr_token' => Str::random(32),
-                    'signed_at' => Carbon::now()->subDays(2)->addHours(4),
-                    'created_at' => Carbon::now()->subDays(2)->subHours(2),
-                    'updated_at' => Carbon::now()->subDays(2)->addHours(4),
+                    'signed_at' => Date::now()->subDays(2)->addHours(4),
+                    'created_at' => Date::now()->subDays(2)->subHours(2),
+                    'updated_at' => Date::now()->subDays(2)->addHours(4),
                 ]
             );
         }

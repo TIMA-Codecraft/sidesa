@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('families', function (Blueprint $table) {
+        Schema::create('families', function (Blueprint $table): void {
             $table->id();
             $table->string('family_card_number', 16)->unique()->comment('Nomor Kartu Keluarga 16 digit');
             $table->unsignedBigInteger('head_of_family_id')->nullable()->comment('ID Kepala Keluarga');

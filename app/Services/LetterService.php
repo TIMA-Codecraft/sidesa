@@ -9,8 +9,8 @@ use App\Models\LetterTemplate;
 use App\Models\Resident;
 use App\Models\Setting;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -19,7 +19,7 @@ class LetterService
     public function __construct(
         protected ?TteService $tteService = null
     ) {
-        $this->tteService = $tteService ?? app(TteService::class);
+        $this->tteService = $tteService ?? resolve(TteService::class);
     }
 
     /**
@@ -58,7 +58,7 @@ class LetterService
 
         $letterRequest->update([
             'status' => LetterRequest::STATUS_PENDING_STAFF,
-            'rt_verified_at' => Carbon::now(),
+            'rt_verified_at' => Date::now(),
             'rt_verified_by' => $rtUser->id,
             'rt_notes' => $notes,
         ]);
@@ -76,7 +76,7 @@ class LetterService
             throw new InvalidArgumentException('Bypass hanya dapat dilakukan pada permohonan yang berstatus menunggu verifikasi RT/RW.');
         }
 
-        $now = Carbon::now();
+        $now = Date::now();
         $rtNote = $notes
             ? "Bypass Verifikasi RT/RW oleh Staf ({$staffUser->name}): {$notes}"
             : "Diverifikasi administratif oleh Staf Desa ({$staffUser->name}) berdasarkan berkas fisik pengantar RT/RW.";
@@ -105,7 +105,7 @@ class LetterService
 
         $letterRequest->update([
             'status' => LetterRequest::STATUS_PENDING_KADES,
-            'staff_verified_at' => Carbon::now(),
+            'staff_verified_at' => Date::now(),
             'staff_verified_by' => $staffUser->id,
             'staff_notes' => $notes,
         ]);
@@ -129,7 +129,7 @@ class LetterService
         $letterNumber = ! empty($customLetterNumber)
             ? trim($customLetterNumber)
             : $this->generateOfficialLetterNumber($letterRequest);
-        $signedAt = Carbon::now();
+        $signedAt = Date::now();
 
         // Set atribut pada instance sebelum snapshotting agar nomor surat terkompilasi
         $letterRequest->letter_number = $letterNumber;
@@ -168,7 +168,7 @@ class LetterService
             'status' => LetterRequest::STATUS_REJECTED,
             'rejection_reason' => trim($reason),
             'rejected_by' => $user->id,
-            'rejected_at' => Carbon::now(),
+            'rejected_at' => Date::now(),
         ]);
 
         return $letterRequest;
@@ -179,8 +179,8 @@ class LetterService
      */
     public function generateRequestNumber(): string
     {
-        $datePrefix = Carbon::now()->format('Ymd');
-        $countToday = LetterRequest::whereDate('created_at', Carbon::today())->count() + 1;
+        $datePrefix = Date::now()->format('Ymd');
+        $countToday = LetterRequest::whereDate('created_at', Date::today())->count() + 1;
 
         return sprintf('REQ-%s-%04d', $datePrefix, $countToday);
     }
@@ -190,7 +190,7 @@ class LetterService
      */
     public function generateOfficialLetterNumber(LetterRequest $request): string
     {
-        $now = Carbon::now();
+        $now = Date::now();
         $year = $now->format('Y');
         $month = $now->format('m');
         $romanMonths = [
@@ -211,7 +211,7 @@ class LetterService
             ?: config('letters.default_number_format', '{klasifikasi}/{nomor:3}/{kode}/Ds/{tahun}');
 
         // Ganti placeholder {nomor} atau {nomor:X}
-        $formattedNumber = (string) preg_replace_callback('/\{nomor(?::(\d+))?\}/', function ($matches) use ($totalApprovedThisYear) {
+        $formattedNumber = (string) preg_replace_callback('/\{nomor(?::(\d+))?\}/', function ($matches) use ($totalApprovedThisYear): string {
             $padding = isset($matches[1]) ? (int) $matches[1] : (int) config('letters.number_padding', 3);
 
             return sprintf("%0{$padding}d", $totalApprovedThisYear);
@@ -247,7 +247,7 @@ class LetterService
             '[NIK]' => $resident ? $resident->nik : '-',
             '[NO_KK]' => $family ? $family->family_card_number : '-',
             '[TEMPAT_TANGGAL_LAHIR]' => $resident
-                ? sprintf('%s, %s', $resident->birth_place, $resident->birth_date ? Carbon::parse($resident->birth_date)->translatedFormat('d F Y') : '-')
+                ? sprintf('%s, %s', $resident->birth_place, $resident->birth_date ? Date::parse($resident->birth_date)->translatedFormat('d F Y') : '-')
                 : '-',
             '[JENIS_KELAMIN]' => $resident ? ($resident->gender === 'L' ? 'Laki-laki' : 'Perempuan') : '-',
             '[AGAMA]' => $resident ? ($resident->religion ?? '-') : '-',
@@ -261,7 +261,7 @@ class LetterService
             '[DUSUN]' => $family ? ($family->hamlet ?? '-') : '-',
             '[KEPERLUAN]' => $letterRequest->purpose,
             '[NOMOR_SURAT]' => $letterRequest->letter_number ?? '(Belum Diterbitkan)',
-            '[TANGGAL_SURAT]' => Carbon::now()->translatedFormat('d F Y'),
+            '[TANGGAL_SURAT]' => Date::now()->translatedFormat('d F Y'),
         ];
 
         // Tambahkan placeholder dari extra_data dengan pemetaan alias dwi-bahasa (ID & EN)
@@ -348,7 +348,7 @@ class LetterService
                 if ($letterRequest->isCertifiedTte() && ! empty($letterRequest->signer_name)) {
                     $newDocHash = $this->tteService->calculateDocumentHash($letterRequest);
                     $secret = (string) Config::get('app.key', 'sidesa-secret-key');
-                    $timestamp = $letterRequest->tte_timestamp ? Carbon::parse($letterRequest->tte_timestamp)->timestamp : time();
+                    $timestamp = $letterRequest->tte_timestamp ? Date::parse($letterRequest->tte_timestamp)->timestamp : time();
                     $newSigHash = hash_hmac('sha256', $newDocHash.'|'.$letterRequest->kades_approved_by.'|'.$timestamp, $secret);
                     $letterRequest->updateQuietly([
                         'document_hash' => $newDocHash,

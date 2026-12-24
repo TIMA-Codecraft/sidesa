@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\Auditable;
-use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Date;
 
 class Content extends Model
 {
@@ -50,13 +51,6 @@ class Content extends Model
         'published_at',
     ];
 
-    protected $casts = [
-        'meta' => 'array',
-        'published_at' => 'datetime',
-        'view_count' => 'integer',
-        'sort_order' => 'integer',
-    ];
-
     /**
      * Relasi ke penulis (User).
      */
@@ -84,7 +78,8 @@ class Content extends Model
     /**
      * Scope artikel berita (type: post).
      */
-    public function scopePosts(Builder $query): Builder
+    #[Scope]
+    protected function posts(Builder $query): Builder
     {
         return $query->where('type', self::TYPE_POST);
     }
@@ -92,7 +87,8 @@ class Content extends Model
     /**
      * Scope halaman statis (type: page).
      */
-    public function scopePages(Builder $query): Builder
+    #[Scope]
+    protected function pages(Builder $query): Builder
     {
         return $query->where('type', self::TYPE_PAGE);
     }
@@ -100,7 +96,8 @@ class Content extends Model
     /**
      * Scope galeri foto (type: gallery).
      */
-    public function scopeGalleries(Builder $query): Builder
+    #[Scope]
+    protected function galleries(Builder $query): Builder
     {
         return $query->where('type', self::TYPE_GALLERY);
     }
@@ -108,11 +105,12 @@ class Content extends Model
     /**
      * Scope pengumuman (type: announcement atau kategori pengumuman).
      */
-    public function scopeAnnouncements(Builder $query): Builder
+    #[Scope]
+    protected function announcements(Builder $query): Builder
     {
-        return $query->where(function ($q) {
+        return $query->where(function ($q): void {
             $q->where('type', self::TYPE_ANNOUNCEMENT)
-                ->orWhereHas('categories', function ($catQuery) {
+                ->orWhereHas('categories', function ($catQuery): void {
                     $catQuery->where('slug', 'pengumuman');
                 });
         });
@@ -121,17 +119,18 @@ class Content extends Model
     /**
      * Scope konten yang sudah tayang / terbit publik.
      */
-    public function scopePublished(Builder $query): Builder
+    #[Scope]
+    protected function published(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_PUBLISHED)
             ->whereNotNull('published_at')
-            ->where('published_at', '<=', Carbon::now());
+            ->where('published_at', '<=', Date::now());
     }
 
     /**
      * Helper URL gambar sampul/cover.
      */
-    public function getCoverImageAttribute(): ?string
+    protected function getCoverImageAttribute(): ?string
     {
         if (! empty($this->meta['cover_image'])) {
             return $this->meta['cover_image'];
@@ -154,7 +153,7 @@ class Content extends Model
     /**
      * Helper estimasi waktu baca (menit).
      */
-    public function getReadingTimeAttribute(): int
+    protected function getReadingTimeAttribute(): int
     {
         $words = str_word_count(strip_tags((string) $this->body));
         $minutes = (int) ceil($words / 200);
@@ -165,7 +164,7 @@ class Content extends Model
     /**
      * Render konten body dengan sanitasi XSS yang aman untuk format HTML dan plain text.
      */
-    public function getRenderedBodyAttribute(): string
+    protected function getRenderedBodyAttribute(): string
     {
         $body = (string) $this->body;
 
@@ -176,7 +175,7 @@ class Content extends Model
             $sanitized = strip_tags($body, $allowedTags);
 
             // Bersihkan event handler javascript berbahaya (on* attributes)
-            $sanitized = preg_replace('/(\s+on\w+\s*=\s*(?:["\'][^"\']*["\']|[^\s>]+))/i', '', (string) $sanitized);
+            $sanitized = preg_replace('/(\s+on\w+\s*=\s*(?:["\'][^"\']*["\']|[^\s>]+))/i', '', $sanitized);
 
             // Bersihkan href/src yang memuat skema javascript: atau vbscript:
             $sanitized = preg_replace('/((?:href|src)\s*=\s*["\']\s*(?:javascript|vbscript|data):[^"\']*["\'])/i', '', (string) $sanitized);
@@ -186,5 +185,15 @@ class Content extends Model
 
         // Jika konten berupa plain text murni dari textarea, konversi newline ke <br> dengan auto-escape
         return nl2br(e($body));
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'meta' => 'array',
+            'published_at' => 'datetime',
+            'view_count' => 'integer',
+            'sort_order' => 'integer',
+        ];
     }
 }

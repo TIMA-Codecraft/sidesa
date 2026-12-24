@@ -117,7 +117,7 @@ class PpidKipComplianceTest extends TestCase
      */
     public function test_tracking_information_request_ticket(): void
     {
-        $infoRequest = InformationRequest::create([
+        InformationRequest::create([
             'ticket_number' => 'INF-20261005-9999',
             'applicant_name' => 'Siti Pemohon',
             'applicant_phone' => '081200000001',

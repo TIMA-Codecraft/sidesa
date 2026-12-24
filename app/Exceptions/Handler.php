@@ -28,7 +28,7 @@ class Handler extends ExceptionHandler
      */
     public function register(): void
     {
-        $this->reportable(function (Throwable $e) {
+        $this->reportable(function (Throwable $e): void {
             //
         });
     }
@@ -74,7 +74,7 @@ class Handler extends ExceptionHandler
                     'exception' => $e,
                 ], $status, $e->getHeaders());
             }
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // Jika terjadi kesalahan saat resolusi tema, fallback aman ke global
         }
 

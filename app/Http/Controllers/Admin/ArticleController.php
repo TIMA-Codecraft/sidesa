@@ -7,10 +7,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Content;
-use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Ttpryg\ContentEngine\Application\Service\ContentService;
@@ -39,13 +39,13 @@ class ArticleController extends Controller
         }
 
         if ($categoryId) {
-            $query->whereHas('categories', function ($q) use ($categoryId) {
+            $query->whereHas('categories', function ($q) use ($categoryId): void {
                 $q->where('categories.id', $categoryId);
             });
         }
 
         if ($keyword) {
-            $query->where(function ($q) use ($keyword) {
+            $query->where(function ($q) use ($keyword): void {
                 $q->where('title', 'like', "%{$keyword}%")
                     ->orWhere('summary', 'like', "%{$keyword}%")
                     ->orWhere('body', 'like', "%{$keyword}%");
@@ -63,7 +63,7 @@ class ArticleController extends Controller
             'archived' => Content::posts()->where('status', Content::STATUS_ARCHIVED)->count(),
         ];
 
-        return view('admin.articles.index', compact('articles', 'categories', 'counts', 'status', 'categoryId', 'keyword'));
+        return view('admin.articles.index', ['articles' => $articles, 'categories' => $categories, 'counts' => $counts, 'status' => $status, 'categoryId' => $categoryId, 'keyword' => $keyword]);
     }
 
     /**
@@ -73,7 +73,7 @@ class ArticleController extends Controller
     {
         $categories = Category::categories()->orderBy('name')->get();
 
-        return view('admin.articles.create', compact('categories'));
+        return view('admin.articles.create', ['categories' => $categories]);
     }
 
     /**
@@ -110,8 +110,8 @@ class ArticleController extends Controller
         $publishedAt = null;
         if ($validated['status'] === Content::STATUS_PUBLISHED) {
             $publishedAt = ! empty($validated['published_at'])
-                ? Carbon::parse($validated['published_at'])
-                : Carbon::now();
+                ? Date::parse($validated['published_at'])
+                : Date::now();
         }
 
         $slug = Str::slug($validated['title']);
@@ -140,7 +140,7 @@ class ArticleController extends Controller
             $article->categories()->sync($validated['categories']);
         }
 
-        return redirect()->route('admin.articles.index')
+        return to_route('admin.articles.index')
             ->with('success', 'Artikel berita berhasil disimpan.');
     }
 
@@ -152,7 +152,7 @@ class ArticleController extends Controller
         $categories = Category::categories()->orderBy('name')->get();
         $selectedCategories = $article->categories->pluck('id')->toArray();
 
-        return view('admin.articles.edit', compact('article', 'categories', 'selectedCategories'));
+        return view('admin.articles.edit', ['article' => $article, 'categories' => $categories, 'selectedCategories' => $selectedCategories]);
     }
 
     /**
@@ -195,8 +195,8 @@ class ArticleController extends Controller
         $publishedAt = $article->published_at;
         if ($validated['status'] === Content::STATUS_PUBLISHED && ! $publishedAt) {
             $publishedAt = ! empty($validated['published_at'])
-                ? Carbon::parse($validated['published_at'])
-                : Carbon::now();
+                ? Date::parse($validated['published_at'])
+                : Date::now();
         } elseif ($validated['status'] === Content::STATUS_DRAFT) {
             $publishedAt = null;
         }
@@ -213,7 +213,7 @@ class ArticleController extends Controller
 
         $article->categories()->sync($validated['categories'] ?? []);
 
-        return redirect()->route('admin.articles.index')
+        return to_route('admin.articles.index')
             ->with('success', 'Artikel berita berhasil diperbarui.');
     }
 
@@ -231,7 +231,7 @@ class ArticleController extends Controller
 
         $article->delete();
 
-        return redirect()->route('admin.articles.index')
+        return to_route('admin.articles.index')
             ->with('success', 'Artikel berita berhasil dihapus.');
     }
 }

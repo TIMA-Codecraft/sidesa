@@ -1,5 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Providers\AppServiceProvider;
+use App\Providers\AuditEngineServiceProvider;
+use App\Providers\AuthServiceProvider;
+use App\Providers\AuthUserServiceProvider;
+use App\Providers\ContentEngineServiceProvider;
+use App\Providers\EventServiceProvider;
+use App\Providers\RouteServiceProvider;
+use App\Providers\ThemeServiceProvider;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\ServiceProvider;
 
@@ -190,15 +200,15 @@ return [
         /*
          * Application Service Providers...
          */
-        App\Providers\AppServiceProvider::class,
-        App\Providers\AuthServiceProvider::class,
+        AppServiceProvider::class,
+        AuthServiceProvider::class,
         // App\Providers\BroadcastServiceProvider::class,
-        App\Providers\EventServiceProvider::class,
-        App\Providers\RouteServiceProvider::class,
-        App\Providers\AuthUserServiceProvider::class,
-        App\Providers\ThemeServiceProvider::class,
-        App\Providers\AuditEngineServiceProvider::class,
-        App\Providers\ContentEngineServiceProvider::class,
+        EventServiceProvider::class,
+        RouteServiceProvider::class,
+        AuthUserServiceProvider::class,
+        ThemeServiceProvider::class,
+        AuditEngineServiceProvider::class,
+        ContentEngineServiceProvider::class,
     ])->toArray(),
 
     /*

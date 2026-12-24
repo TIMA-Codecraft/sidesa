@@ -95,9 +95,7 @@ class Setting extends Model
                 return [];
             }
 
-            $cached = Cache::remember(self::CACHE_KEY, now()->addDay(), static function (): array {
-                return static::query()->pluck('value', 'key')->all();
-            });
+            $cached = Cache::remember(self::CACHE_KEY, now()->addDay(), static fn (): array => static::query()->pluck('value', 'key')->all());
 
             static::$requestCache = is_array($cached) ? $cached : [];
             static::$cacheLoaded = true;

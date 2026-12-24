@@ -50,17 +50,7 @@ class VillageFacilityController extends Controller
         $editId = $request->input('edit');
         $editingFacility = $editId ? VillageFacility::find($editId) : null;
 
-        return view('admin.map.facilities.index', compact(
-            'facilities',
-            'categories',
-            'category',
-            'kibMetas',
-            'ownershipStatuses',
-            'kibType',
-            'ownershipStatus',
-            'isVillageAsset',
-            'editingFacility'
-        ));
+        return view('admin.map.facilities.index', ['facilities' => $facilities, 'categories' => $categories, 'category' => $category, 'kibMetas' => $kibMetas, 'ownershipStatuses' => $ownershipStatuses, 'kibType' => $kibType, 'ownershipStatus' => $ownershipStatus, 'isVillageAsset' => $isVillageAsset, 'editingFacility' => $editingFacility]);
     }
 
     /**
@@ -101,7 +91,7 @@ class VillageFacilityController extends Controller
 
         VillageFacility::create($validated);
 
-        return redirect()->route('admin.facilities.index')
+        return to_route('admin.facilities.index')
             ->with('success', 'Titik fasilitas / aset desa berhasil ditambahkan.');
     }
 
@@ -151,7 +141,7 @@ class VillageFacilityController extends Controller
 
         $facility->update($validated);
 
-        return redirect()->route('admin.facilities.index')
+        return to_route('admin.facilities.index')
             ->with('success', 'Data fasilitas / aset desa berhasil diperbarui.');
     }
 
@@ -169,7 +159,7 @@ class VillageFacilityController extends Controller
 
         $facility->delete();
 
-        return redirect()->route('admin.facilities.index')
+        return to_route('admin.facilities.index')
             ->with('success', 'Fasilitas umum berhasil dihapus.');
     }
 }

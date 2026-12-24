@@ -8,6 +8,8 @@ use App\Models\LetterRequest;
 use App\Models\LetterTemplate;
 use App\Models\Resident;
 use App\Models\User;
+use App\Services\LetterPdfService;
+use App\Services\LetterService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -258,7 +260,7 @@ class LetterManagementTest extends TestCase
         // Pada tahap pending_rt, RT dapat melihat form verifikasi dan form penolakan
         $responseShowRt = $this->actingAs($this->rt)->get("/admin/letter-requests/{$letter->id}");
         $responseShowRt->assertStatus(200);
-        $responseShowRt->assertSee('Verifikasi & Setujui Tahap RT/RW', false);
+        $responseShowRt->assertSeeHtml('Verifikasi & Setujui Tahap RT/RW');
         $responseShowRt->assertSee('Tolak Permohonan Surat:');
 
         // RT melakukan verifikasi
@@ -388,7 +390,7 @@ class LetterManagementTest extends TestCase
         ]);
 
         // Verifikasi bahwa konten surat yang sudah terbit tetap menggunakan snapshot asli
-        $letterService = app(\App\Services\LetterService::class);
+        $letterService = resolve(LetterService::class);
         $renderedContent = $letterService->parseTemplateContent($letter);
 
         $this->assertStringContainsString('Budi Santoso', $renderedContent);
@@ -396,7 +398,7 @@ class LetterManagementTest extends TestCase
         $this->assertStringNotContainsString('REDAKSI BARU SKTM TELAH DIUBAH TOTAL', $renderedContent);
 
         // PDF juga harus tetap menghasilkan konten snapshot asli
-        $pdfService = app(\App\Services\LetterPdfService::class);
+        $pdfService = resolve(LetterPdfService::class);
         $pdf = $pdfService->generatePdf($letter);
         $pdfOutput = $pdf->output();
 
@@ -426,7 +428,7 @@ class LetterManagementTest extends TestCase
             ->latest('id')
             ->firstOrFail();
 
-        $letterService = app(\App\Services\LetterService::class);
+        $letterService = resolve(LetterService::class);
         $previewContent = $letterService->parseTemplateContent($letter);
 
         // Verifikasi placeholder SKU ter-replace dengan sempurna
@@ -476,7 +478,7 @@ class LetterManagementTest extends TestCase
             ->latest('id')
             ->firstOrFail();
 
-        $letterService = app(\App\Services\LetterService::class);
+        $letterService = resolve(LetterService::class);
         $previewContent = $letterService->parseTemplateContent($letter);
 
         $this->assertStringNotContainsString('[PROVINSI_TUJUAN]', $previewContent);

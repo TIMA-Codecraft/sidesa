@@ -22,33 +22,31 @@ class AuthUserServiceProvider extends ServiceProvider
     public function register(): void
     {
         // Bind RbacRepositoryInterface
-        $this->app->singleton(RbacRepositoryInterface::class, function () {
+        $this->app->singleton(function (): RbacRepositoryInterface {
             $pdo = DB::connection()->getPdo();
 
             return new PdoRbacRepository($pdo);
         });
 
         // Bind UserRepositoryInterface
-        $this->app->singleton(UserRepositoryInterface::class, function () {
+        $this->app->singleton(function (): UserRepositoryInterface {
             $pdo = DB::connection()->getPdo();
 
             return new PdoUserRepository($pdo);
         });
 
         // Bind TokenRepositoryInterface
-        $this->app->singleton(TokenRepositoryInterface::class, function () {
+        $this->app->singleton(function (): TokenRepositoryInterface {
             $pdo = DB::connection()->getPdo();
 
             return new PdoTokenRepository($pdo);
         });
 
         // Bind RbacManager
-        $this->app->singleton(RbacManager::class, function ($app) {
-            return new RbacManager(
-                $app->make(RbacRepositoryInterface::class),
-                $app->make(UserRepositoryInterface::class)
-            );
-        });
+        $this->app->singleton(fn ($app): RbacManager => new RbacManager(
+            $app->make(RbacRepositoryInterface::class),
+            $app->make(UserRepositoryInterface::class)
+        ));
     }
 
     /**

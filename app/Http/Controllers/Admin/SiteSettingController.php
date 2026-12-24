@@ -53,7 +53,7 @@ class SiteSettingController extends Controller
             'village_logo' => (string) Setting::get('village_logo', ''),
         ];
 
-        return view('admin.settings.index', compact('settings'));
+        return view('admin.settings.index', ['settings' => $settings]);
     }
 
     /**

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use App\Models\Setting;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AppVersionHelperTest extends TestCase
@@ -56,10 +58,10 @@ class AppVersionHelperTest extends TestCase
      */
     public function test_village_logo_returns_url_or_null(): void
     {
-        \App\Models\Setting::set('village_logo', '');
+        Setting::set('village_logo', '');
         $this->assertNull(village_logo());
 
-        \App\Models\Setting::set('village_logo', '/storage/settings/logo.png');
+        Setting::set('village_logo', '/storage/settings/logo.png');
         $this->assertStringContainsString('storage/settings/logo.png', (string) village_logo());
     }
 
@@ -68,19 +70,19 @@ class AppVersionHelperTest extends TestCase
      */
     public function test_village_logo_base64_returns_data_uri_when_file_exists(): void
     {
-        \App\Models\Setting::set('village_logo', '');
+        Setting::set('village_logo', '');
         $this->assertNull(village_logo_base64());
 
         // Buat file dummy PNG 1x1 di storage/app/public/settings/test-logo.png
         $png1x1 = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
-        \Illuminate\Support\Facades\Storage::disk('public')->put('settings/test-logo.png', $png1x1);
-        \App\Models\Setting::set('village_logo', '/storage/settings/test-logo.png');
+        Storage::disk('public')->put('settings/test-logo.png', $png1x1);
+        Setting::set('village_logo', '/storage/settings/test-logo.png');
 
         $base64 = village_logo_base64();
         $this->assertNotNull($base64);
         $this->assertStringStartsWith('data:image/png;base64,', (string) $base64);
 
         // Cleanup
-        \Illuminate\Support\Facades\Storage::disk('public')->delete('settings/test-logo.png');
+        Storage::disk('public')->delete('settings/test-logo.png');
     }
 }

@@ -7,8 +7,10 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Traits\Auditable;
 use App\Traits\HasRoles;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -70,21 +72,10 @@ class User extends Authenticatable
     ];
 
     /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
-    protected $casts = [
-        'email_verified_at' => 'datetime',
-        'password' => 'hashed',
-        'is_active' => 'boolean',
-        'metadata' => 'array',
-    ];
-
-    /**
      * Scope pencarian nama, username, email.
      */
-    public function scopeSearch(Builder $query, ?string $keyword): Builder
+    #[Scope]
+    protected function search(Builder $query, ?string $keyword): Builder
     {
         if (empty($keyword)) {
             return $query;
@@ -100,7 +91,8 @@ class User extends Authenticatable
     /**
      * Scope filter berdasarkan role.
      */
-    public function scopeRole(Builder $query, ?string $role): Builder
+    #[Scope]
+    protected function role(Builder $query, ?string $role): Builder
     {
         if (empty($role)) {
             return $query;
@@ -114,7 +106,8 @@ class User extends Authenticatable
     /**
      * Scope filter berdasarkan status aktif.
      */
-    public function scopeStatus(Builder $query, ?string $status): Builder
+    #[Scope]
+    protected function status(Builder $query, ?string $status): Builder
     {
         if ($status === 'active') {
             return $query->where('is_active', true);
@@ -130,7 +123,7 @@ class User extends Authenticatable
     /**
      * Role utama user.
      */
-    public function getPrimaryRoleAttribute(): ?Role
+    protected function getPrimaryRoleAttribute(): ?Role
     {
         return $this->roles->first();
     }
@@ -138,7 +131,7 @@ class User extends Authenticatable
     /**
      * CSS class badge role.
      */
-    public function getRoleBadgeClassAttribute(): string
+    protected function getRoleBadgeClassAttribute(): string
     {
         $roleName = $this->roles->first()?->name;
 
@@ -155,7 +148,7 @@ class User extends Authenticatable
     /**
      * Relasi ke data penduduk (Resident) jika akun ini milik warga.
      */
-    public function resident(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function resident(): HasOne
     {
         return $this->hasOne(Resident::class, 'user_id');
     }
@@ -179,7 +172,7 @@ class User extends Authenticatable
     /**
      * Mengambil Nomor Induk Kependudukan (NIK) akun pengguna (dari relasi Resident atau metadata).
      */
-    public function getNikAttribute(): ?string
+    protected function getNikAttribute(): ?string
     {
         return $this->resident?->nik ?? $this->metadata['nik'] ?? null;
     }
@@ -187,7 +180,7 @@ class User extends Authenticatable
     /**
      * NIK tersamar sesuai standar UU PDP No. 27/2022 (misal: 320101******0001).
      */
-    public function getMaskedNikAttribute(): ?string
+    protected function getMaskedNikAttribute(): ?string
     {
         $nik = $this->nik;
         if (! $nik || strlen((string) $nik) !== 16) {
@@ -195,5 +188,20 @@ class User extends Authenticatable
         }
 
         return substr($nik, 0, 6).'******'.substr($nik, -4);
+    }
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'is_active' => 'boolean',
+            'metadata' => 'array',
+        ];
     }
 }

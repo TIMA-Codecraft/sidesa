@@ -31,11 +31,11 @@ class AuditLogController extends Controller
         }
 
         if ($keyword) {
-            $query->where(function ($q) use ($keyword) {
+            $query->where(function ($q) use ($keyword): void {
                 $q->where('entity_id', 'like', "%{$keyword}%")
                     ->orWhere('event_name', 'like', "%{$keyword}%")
                     ->orWhere('ip_address', 'like', "%{$keyword}%")
-                    ->orWhereHas('actor', function ($actorQuery) use ($keyword) {
+                    ->orWhereHas('actor', function ($actorQuery) use ($keyword): void {
                         $actorQuery->where('name', 'like', "%{$keyword}%")
                             ->orWhere('email', 'like', "%{$keyword}%");
                     });
@@ -49,7 +49,7 @@ class AuditLogController extends Controller
             ->distinct()
             ->pluck('entity_type');
 
-        return view('admin.audit_logs.index', compact('auditLogs', 'entityTypes', 'keyword', 'entityType', 'eventName'));
+        return view('admin.audit_logs.index', ['auditLogs' => $auditLogs, 'entityTypes' => $entityTypes, 'keyword' => $keyword, 'entityType' => $entityType, 'eventName' => $eventName]);
     }
 
     /**
@@ -59,6 +59,6 @@ class AuditLogController extends Controller
     {
         $auditLog->load('actor');
 
-        return view('admin.audit_logs.show', compact('auditLog'));
+        return view('admin.audit_logs.show', ['auditLog' => $auditLog]);
     }
 }

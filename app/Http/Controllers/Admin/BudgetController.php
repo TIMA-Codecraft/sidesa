@@ -24,7 +24,7 @@ class BudgetController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
-        return view('admin.budgets.index', compact('budgets'));
+        return view('admin.budgets.index', ['budgets' => $budgets]);
     }
 
     /**
@@ -48,7 +48,7 @@ class BudgetController extends Controller
             'description' => $validated['description'] ?? null,
         ]);
 
-        return redirect()->route('admin.budgets.show', $budget)
+        return to_route('admin.budgets.show', $budget)
             ->with('success', 'Tahun Anggaran APBDes berhasil dibuat. Silakan tambahkan rincian item anggaran.');
     }
 
@@ -61,7 +61,7 @@ class BudgetController extends Controller
         $expenditureFields = BudgetItem::EXPENDITURE_FIELDS;
         $financingTypes = BudgetItem::FINANCING_TYPES;
 
-        return view('admin.budgets.show', compact('budget', 'expenditureFields', 'financingTypes'));
+        return view('admin.budgets.show', ['budget' => $budget, 'expenditureFields' => $expenditureFields, 'financingTypes' => $financingTypes]);
     }
 
     /**
@@ -77,7 +77,7 @@ class BudgetController extends Controller
 
         $budget->update($validated);
 
-        return redirect()->route('admin.budgets.show', $budget)
+        return to_route('admin.budgets.show', $budget)
             ->with('success', 'Informasi APBDes berhasil diperbarui.');
     }
 
@@ -88,7 +88,7 @@ class BudgetController extends Controller
     {
         $budget->delete();
 
-        return redirect()->route('admin.budgets.index')
+        return to_route('admin.budgets.index')
             ->with('success', 'Data APBDes berhasil dihapus.');
     }
 
@@ -120,7 +120,7 @@ class BudgetController extends Controller
             'sort_order' => $maxSort + 1,
         ]);
 
-        return redirect()->route('admin.budgets.show', $budget)
+        return to_route('admin.budgets.show', $budget)
             ->with('success', 'Item anggaran berhasil ditambahkan.');
     }
 
@@ -149,7 +149,7 @@ class BudgetController extends Controller
             'notes' => $validated['notes'] ?? null,
         ]);
 
-        return redirect()->route('admin.budgets.show', $budget)
+        return to_route('admin.budgets.show', $budget)
             ->with('success', 'Item anggaran berhasil diperbarui.');
     }
 
@@ -162,7 +162,7 @@ class BudgetController extends Controller
 
         $item->delete();
 
-        return redirect()->route('admin.budgets.show', $budget)
+        return to_route('admin.budgets.show', $budget)
             ->with('success', 'Item anggaran berhasil dihapus.');
     }
 }

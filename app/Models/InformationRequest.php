@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\Auditable;
-use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Date;
 
 class InformationRequest extends Model
 {
@@ -37,10 +38,6 @@ class InformationRequest extends Model
         'responded_at',
         'responded_by',
         'user_id',
-    ];
-
-    protected $casts = [
-        'responded_at' => 'datetime',
     ];
 
     /**
@@ -70,7 +67,8 @@ class InformationRequest extends Model
     /**
      * Scope pencarian nomor tiket, nama pemohon, atau email.
      */
-    public function scopeSearch(Builder $query, ?string $keyword): Builder
+    #[Scope]
+    protected function search(Builder $query, ?string $keyword): Builder
     {
         if (empty($keyword)) {
             return $query;
@@ -87,7 +85,8 @@ class InformationRequest extends Model
     /**
      * Scope filter status permohonan.
      */
-    public function scopeStatus(Builder $query, ?string $status): Builder
+    #[Scope]
+    protected function status(Builder $query, ?string $status): Builder
     {
         if (empty($status)) {
             return $query;
@@ -101,7 +100,7 @@ class InformationRequest extends Model
      */
     public static function generateTicketNumber(): string
     {
-        $today = Carbon::today()->format('Ymd');
+        $today = Date::today()->format('Ymd');
         $prefix = "INF-{$today}-";
 
         $latest = static::withTrashed()
@@ -122,7 +121,7 @@ class InformationRequest extends Model
     /**
      * Label teks dan badge status permohonan.
      */
-    public function getStatusLabelAttribute(): string
+    protected function getStatusLabelAttribute(): string
     {
         return match ($this->status) {
             'submitted' => 'Menunggu Verifikasi',
@@ -133,7 +132,7 @@ class InformationRequest extends Model
         };
     }
 
-    public function getStatusBadgeClassAttribute(): string
+    protected function getStatusBadgeClassAttribute(): string
     {
         return match ($this->status) {
             'submitted' => 'bg-amber-50 text-amber-700 border-amber-200',
@@ -142,5 +141,12 @@ class InformationRequest extends Model
             'rejected' => 'bg-rose-50 text-rose-700 border-rose-200',
             default => 'bg-slate-50 text-slate-700 border-slate-200',
         };
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'responded_at' => 'datetime',
+        ];
     }
 }

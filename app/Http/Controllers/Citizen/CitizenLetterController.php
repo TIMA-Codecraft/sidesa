@@ -33,7 +33,7 @@ class CitizenLetterController extends Controller
             ->paginate($this->resolvePerPage($request, 10))
             ->withQueryString();
 
-        return view('citizen.letters.index', compact('requests'));
+        return view('citizen.letters.index', ['requests' => $requests]);
     }
 
     /**
@@ -51,7 +51,7 @@ class CitizenLetterController extends Controller
             $resident = Resident::where('nik', $request->user()->metadata['nik'])->first();
         }
 
-        return view('citizen.letters.create', compact('templates', 'resident'));
+        return view('citizen.letters.create', ['templates' => $templates, 'resident' => $resident]);
     }
 
     /**
@@ -88,7 +88,7 @@ class CitizenLetterController extends Controller
             extraData: $extraData
         );
 
-        return redirect()->route('citizen.letters.show', $letterRequest)
+        return to_route('citizen.letters.show', $letterRequest)
             ->with('success', 'Permohonan surat berhasil dikirim! Silakan pantau tahapan verifikasi secara berkala.');
     }
 
@@ -111,7 +111,7 @@ class CitizenLetterController extends Controller
             'rejecter',
         ]);
 
-        return view('citizen.letters.show', compact('letterRequest'));
+        return view('citizen.letters.show', ['letterRequest' => $letterRequest]);
     }
 
     /**

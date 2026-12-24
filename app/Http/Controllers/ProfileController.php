@@ -19,7 +19,7 @@ class ProfileController extends Controller
     {
         $user = $request->user()->load(['roles', 'resident.family']);
 
-        return view('admin.profile.edit', compact('user'));
+        return view('admin.profile.edit', ['user' => $user]);
     }
 
     /**

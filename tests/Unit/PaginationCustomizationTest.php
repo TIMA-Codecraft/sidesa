@@ -19,7 +19,7 @@ class PaginationCustomizationTest extends TestCase
             /**
              * @param  array<int, int>|null  $allowed
              */
-            public function testResolvePerPage(Request $request, int $default = 15, ?array $allowed = null): int
+            public function test_resolve_per_page(Request $request, int $default = 15, ?array $allowed = null): int
             {
                 return $this->resolvePerPage($request, $default, $allowed);
             }

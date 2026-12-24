@@ -6,10 +6,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Content;
-use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 
 class PageController extends Controller
@@ -32,7 +32,7 @@ class PageController extends Controller
         }
 
         if ($keyword) {
-            $query->where(function ($q) use ($keyword) {
+            $query->where(function ($q) use ($keyword): void {
                 $q->where('title', 'like', "%{$keyword}%")
                     ->orWhere('summary', 'like', "%{$keyword}%")
                     ->orWhere('body', 'like', "%{$keyword}%");
@@ -48,7 +48,7 @@ class PageController extends Controller
             'draft' => Content::pages()->where('status', Content::STATUS_DRAFT)->count(),
         ];
 
-        return view('admin.pages.index', compact('pages', 'counts', 'status', 'keyword'));
+        return view('admin.pages.index', ['pages' => $pages, 'counts' => $counts, 'status' => $status, 'keyword' => $keyword]);
     }
 
     /**
@@ -94,7 +94,7 @@ class PageController extends Controller
         }
 
         $publishedAt = ($validated['status'] === Content::STATUS_PUBLISHED)
-            ? Carbon::now()
+            ? Date::now()
             : null;
 
         Content::create([
@@ -112,7 +112,7 @@ class PageController extends Controller
             'published_at' => $publishedAt,
         ]);
 
-        return redirect()->route('admin.pages.index')
+        return to_route('admin.pages.index')
             ->with('success', 'Halaman statis berhasil ditambahkan.');
     }
 
@@ -121,7 +121,7 @@ class PageController extends Controller
      */
     public function edit(Content $page): View
     {
-        return view('admin.pages.edit', compact('page'));
+        return view('admin.pages.edit', ['page' => $page]);
     }
 
     /**
@@ -148,7 +148,7 @@ class PageController extends Controller
 
         $publishedAt = $page->published_at;
         if ($validated['status'] === Content::STATUS_PUBLISHED && ! $publishedAt) {
-            $publishedAt = Carbon::now();
+            $publishedAt = Date::now();
         } elseif ($validated['status'] === Content::STATUS_DRAFT) {
             $publishedAt = null;
         }
@@ -164,7 +164,7 @@ class PageController extends Controller
             'published_at' => $publishedAt,
         ]);
 
-        return redirect()->route('admin.pages.index')
+        return to_route('admin.pages.index')
             ->with('success', 'Halaman statis berhasil diperbarui.');
     }
 
@@ -175,7 +175,7 @@ class PageController extends Controller
     {
         $page->delete();
 
-        return redirect()->route('admin.pages.index')
+        return to_route('admin.pages.index')
             ->with('success', 'Halaman statis berhasil dihapus.');
     }
 }

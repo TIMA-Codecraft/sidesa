@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Models\Menu;
 use App\Models\Setting;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 
 if (! function_exists('active_theme')) {
     /**
@@ -87,9 +91,9 @@ if (! function_exists('public_header_menus')) {
      * Hasil dilapisi cache (in-request + cache store) dan di-invalidate
      * setiap kali model Menu berubah (lihat registerSitemapCacheInvalidation).
      *
-     * @return \Illuminate\Database\Eloquent\Collection<\App\Models\Menu>
+     * @return Collection<Menu>
      */
-    function public_header_menus(): \Illuminate\Database\Eloquent\Collection
+    function public_header_menus(): Collection
     {
         static $cached = null;
 
@@ -98,10 +102,10 @@ if (! function_exists('public_header_menus')) {
         }
 
         try {
-            $menus = \Illuminate\Support\Facades\Cache::remember(
+            $menus = Cache::remember(
                 'menus.public_header',
                 now()->addDay(),
-                static fn () => \App\Models\Menu::header()
+                static fn () => Menu::header()
                     ->root()
                     ->active()
                     ->with(['children' => fn ($q) => $q->active()->orderBy('sort_order'), 'page'])
@@ -110,12 +114,12 @@ if (! function_exists('public_header_menus')) {
                     ->all()
             );
 
-            return $cached = new \Illuminate\Database\Eloquent\Collection(is_array($menus) ? $menus : []);
-        } catch (\Throwable $e) {
+            return $cached = new Collection(is_array($menus) ? $menus : []);
+        } catch (Throwable) {
             // Fallback saat database belum di-migrate
         }
 
-        return $cached = new \Illuminate\Database\Eloquent\Collection;
+        return $cached = new Collection;
     }
 }
 
@@ -214,7 +218,7 @@ if (! function_exists('village_name')) {
      */
     function village_name(bool $withPrefix = true, string $fallback = 'Sukamaju'): string
     {
-        $name = trim((string) \App\Models\Setting::get('village_name', $fallback));
+        $name = trim((string) Setting::get('village_name', $fallback));
 
         return $withPrefix ? $name : trim((string) preg_replace('/^desa\s+/i', '', $name));
     }
@@ -227,7 +231,7 @@ if (! function_exists('village_logo')) {
     function village_logo(): ?string
     {
         // Setting::get sudah aman dipanggil sebelum migrasi (fallback internal)
-        $logo = \App\Models\Setting::get('village_logo');
+        $logo = Setting::get('village_logo');
         if (! empty($logo)) {
             $logoStr = (string) $logo;
 
@@ -250,7 +254,7 @@ if (! function_exists('village_logo_base64')) {
         static $cacheKey = null;
         static $cachedValue = null;
 
-        $logoSetting = \App\Models\Setting::get('village_logo');
+        $logoSetting = Setting::get('village_logo');
         $logoSettingStr = (string) $logoSetting;
 
         if ($cacheKey === $logoSettingStr && $cacheKey !== null) {
@@ -259,11 +263,11 @@ if (! function_exists('village_logo_base64')) {
 
         $result = null;
 
-        $logo = \App\Models\Setting::get('village_logo');
+        $logo = Setting::get('village_logo');
         if (! empty($logo)) {
             $clean = str_replace('/storage/', '', (string) $logo);
-            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($clean)) {
-                $path = \Illuminate\Support\Facades\Storage::disk('public')->path($clean);
+            if (Storage::disk('public')->exists($clean)) {
+                $path = Storage::disk('public')->path($clean);
                 $mime = mime_content_type($path) ?: 'image/png';
 
                 $result = 'data:'.$mime.';base64,'.base64_encode(file_get_contents($path));

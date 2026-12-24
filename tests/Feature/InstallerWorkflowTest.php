@@ -113,7 +113,7 @@ class InstallerWorkflowTest extends TestCase
         $dbPass = config('database.connections.mysql.password', '');
 
         // Mock testDatabaseConnection pada instance InstallerService
-        $this->mock(InstallerService::class, function ($mock) {
+        $this->mock(InstallerService::class, function ($mock): void {
             $mock->shouldReceive('testDatabaseConnection')
                 ->once()
                 ->andReturn(['success' => true, 'message' => 'Koneksi berhasil']);
@@ -192,10 +192,10 @@ class InstallerWorkflowTest extends TestCase
         ];
 
         // Mock InstallerService runInstallation agar tidak menjalankan migrate fresh di tengah testing refresh database
-        $this->mock(InstallerService::class, function ($mock) use ($setupData) {
+        $this->mock(InstallerService::class, function ($mock) use ($setupData): void {
             $mock->shouldReceive('runInstallation')
                 ->once()
-                ->andReturnUsing(function () use ($setupData) {
+                ->andReturnUsing(function () use ($setupData): array {
                     // Update user admin
                     $admin = User::updateOrCreate(
                         ['email' => $setupData['admin_email']],

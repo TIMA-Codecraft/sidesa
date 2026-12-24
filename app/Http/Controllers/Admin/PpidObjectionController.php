@@ -35,7 +35,7 @@ class PpidObjectionController extends Controller
             'rejected' => InformationObjection::where('status', 'rejected')->count(),
         ];
 
-        return view('admin.ppid.objections.index', compact('objections', 'keyword', 'status', 'counts'));
+        return view('admin.ppid.objections.index', ['objections' => $objections, 'keyword' => $keyword, 'status' => $status, 'counts' => $counts]);
     }
 
     /**
@@ -45,7 +45,7 @@ class PpidObjectionController extends Controller
     {
         $ppidObjection->load(['request.responder', 'responder']);
 
-        return view('admin.ppid.objections.show', compact('ppidObjection'));
+        return view('admin.ppid.objections.show', ['ppidObjection' => $ppidObjection]);
     }
 
     /**

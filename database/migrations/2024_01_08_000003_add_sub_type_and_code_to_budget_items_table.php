@@ -14,7 +14,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('budget_items', function (Blueprint $table) {
+        Schema::table('budget_items', function (Blueprint $table): void {
             $table->string('sub_type', 50)->nullable()->after('type')->index();
             $table->string('code', 50)->nullable()->after('sub_type');
         });
@@ -25,7 +25,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('budget_items', function (Blueprint $table) {
+        Schema::table('budget_items', function (Blueprint $table): void {
             $table->dropColumn(['sub_type', 'code']);
         });
     }

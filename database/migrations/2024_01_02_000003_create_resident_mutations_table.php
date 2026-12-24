@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('resident_mutations', function (Blueprint $table) {
+        Schema::create('resident_mutations', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('resident_id')->constrained('residents')->onDelete('cascade');
             $table->enum('type', ['birth', 'death', 'moved_out', 'moved_in'])->comment('Jenis Mutasi');

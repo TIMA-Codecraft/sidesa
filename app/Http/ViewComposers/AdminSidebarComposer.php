@@ -8,6 +8,7 @@ use App\Models\InformationObjection;
 use App\Models\InformationRequest;
 use App\Models\LetterRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class AdminSidebarComposer
@@ -35,7 +36,7 @@ class AdminSidebarComposer
             // tidak memicu hingga 7 query tambahan pada sidebar.
             $cacheKey = 'sidebar.pending_counts:user.'.$user->id;
 
-            $pendingCounts = \Illuminate\Support\Facades\Cache::remember($cacheKey, 60, function () use ($user): array {
+            $pendingCounts = Cache::remember($cacheKey, 60, function () use ($user): array {
                 $counts = [
                     'ppid_requests' => 0,
                     'ppid_objections' => 0,
@@ -55,7 +56,7 @@ class AdminSidebarComposer
                         $query = LetterRequest::where('status', LetterRequest::STATUS_PENDING_RT);
                         if (! empty($user->metadata['rt'])) {
                             $userRt = (string) $user->metadata['rt'];
-                            $query->whereHas('resident', function ($q) use ($userRt) {
+                            $query->whereHas('resident', function ($q) use ($userRt): void {
                                 $q->whereHas('family', fn ($fq) => $fq->where('rt', $userRt));
                             });
                         }
@@ -88,7 +89,7 @@ class AdminSidebarComposer
             });
 
             $view->with('pendingCounts', $pendingCounts);
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             $view->with('pendingCounts', [
                 'ppid_requests' => 0,
                 'ppid_objections' => 0,

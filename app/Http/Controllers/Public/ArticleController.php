@@ -29,14 +29,14 @@ class ArticleController extends Controller
         if ($categorySlug) {
             $currentCategory = Category::where('slug', $categorySlug)->first();
             if ($currentCategory) {
-                $query->whereHas('categories', function ($q) use ($currentCategory) {
+                $query->whereHas('categories', function ($q) use ($currentCategory): void {
                     $q->where('categories.id', $currentCategory->id);
                 });
             }
         }
 
         if ($search) {
-            $query->where(function ($q) use ($search) {
+            $query->where(function ($q) use ($search): void {
                 $q->where('title', 'like', "%{$search}%")
                     ->orWhere('summary', 'like', "%{$search}%")
                     ->orWhere('body', 'like', "%{$search}%");
@@ -47,7 +47,7 @@ class ArticleController extends Controller
         $articles = $query->paginate($perPage)->withQueryString();
 
         $categories = Category::categories()
-            ->withCount(['contents' => function ($q) {
+            ->withCount(['contents' => function ($q): void {
                 $q->posts()->published();
             }])
             ->having('contents_count', '>', 0)
@@ -60,7 +60,7 @@ class ArticleController extends Controller
             ->take(5)
             ->get();
 
-        return theme_view('articles.index', compact('articles', 'categories', 'currentCategory', 'search', 'recentArticles'));
+        return theme_view('articles.index', ['articles' => $articles, 'categories' => $categories, 'currentCategory' => $currentCategory, 'search' => $search, 'recentArticles' => $recentArticles]);
     }
 
     /**
@@ -82,8 +82,8 @@ class ArticleController extends Controller
         $relatedArticles = Content::posts()
             ->published()
             ->where('id', '!=', $article->id)
-            ->when(! empty($categoryIds), function ($q) use ($categoryIds) {
-                $q->whereHas('categories', function ($sq) use ($categoryIds) {
+            ->when(! empty($categoryIds), function ($q) use ($categoryIds): void {
+                $q->whereHas('categories', function ($sq) use ($categoryIds): void {
                     $sq->whereIn('categories.id', $categoryIds);
                 });
             })
@@ -92,13 +92,13 @@ class ArticleController extends Controller
             ->get();
 
         $categories = Category::categories()
-            ->withCount(['contents' => function ($q) {
+            ->withCount(['contents' => function ($q): void {
                 $q->posts()->published();
             }])
             ->having('contents_count', '>', 0)
             ->get();
 
-        return theme_view('articles.show', compact('article', 'relatedArticles', 'categories'));
+        return theme_view('articles.show', ['article' => $article, 'relatedArticles' => $relatedArticles, 'categories' => $categories]);
     }
 
     /**
@@ -112,7 +112,7 @@ class ArticleController extends Controller
         $articles = Content::posts()
             ->published()
             ->with(['author', 'categories'])
-            ->whereHas('categories', function ($q) use ($currentCategory) {
+            ->whereHas('categories', function ($q) use ($currentCategory): void {
                 $q->where('categories.id', $currentCategory->id);
             })
             ->orderByDesc('published_at')
@@ -120,7 +120,7 @@ class ArticleController extends Controller
             ->withQueryString();
 
         $categories = Category::categories()
-            ->withCount(['contents' => function ($q) {
+            ->withCount(['contents' => function ($q): void {
                 $q->posts()->published();
             }])
             ->having('contents_count', '>', 0)
@@ -135,7 +135,7 @@ class ArticleController extends Controller
 
         $search = null;
 
-        return theme_view('articles.index', compact('articles', 'categories', 'currentCategory', 'search', 'recentArticles'));
+        return theme_view('articles.index', ['articles' => $articles, 'categories' => $categories, 'currentCategory' => $currentCategory, 'search' => $search, 'recentArticles' => $recentArticles]);
     }
 
     /**
@@ -152,7 +152,7 @@ class ArticleController extends Controller
             ->withQueryString();
 
         $categories = Category::categories()
-            ->withCount(['contents' => function ($q) {
+            ->withCount(['contents' => function ($q): void {
                 $q->posts()->published();
             }])
             ->having('contents_count', '>', 0)
@@ -163,6 +163,6 @@ class ArticleController extends Controller
         $search = null;
         $recentArticles = collect();
 
-        return theme_view('articles.index', compact('articles', 'categories', 'currentCategory', 'search', 'recentArticles'));
+        return theme_view('articles.index', ['articles' => $articles, 'categories' => $categories, 'currentCategory' => $currentCategory, 'search' => $search, 'recentArticles' => $recentArticles]);
     }
 }

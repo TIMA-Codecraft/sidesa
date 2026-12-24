@@ -21,16 +21,19 @@ class GalleryPhoto extends Model
         'sort_order',
     ];
 
-    protected $casts = [
-        'gallery_id' => 'integer',
-        'sort_order' => 'integer',
-    ];
-
     /**
      * Relasi ke Album Galeri (Content type: gallery).
      */
     public function gallery(): BelongsTo
     {
         return $this->belongsTo(Content::class, 'gallery_id');
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'gallery_id' => 'integer',
+            'sort_order' => 'integer',
+        ];
     }
 }

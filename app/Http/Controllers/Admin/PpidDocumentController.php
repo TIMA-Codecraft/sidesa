@@ -41,7 +41,7 @@ class PpidDocumentController extends Controller
             'dikecualikan' => 'Informasi Dikecualikan',
         ];
 
-        return view('admin.ppid.documents.index', compact('documents', 'documentTypes', 'categories', 'keyword', 'category', 'documentType', 'year'));
+        return view('admin.ppid.documents.index', ['documents' => $documents, 'documentTypes' => $documentTypes, 'categories' => $categories, 'keyword' => $keyword, 'category' => $category, 'documentType' => $documentType, 'year' => $year]);
     }
 
     /**
@@ -57,7 +57,7 @@ class PpidDocumentController extends Controller
             'dikecualikan' => 'Informasi Dikecualikan (Data Rahasia / Terbatas)',
         ];
 
-        return view('admin.ppid.documents.create', compact('documentTypes', 'categories'));
+        return view('admin.ppid.documents.create', ['documentTypes' => $documentTypes, 'categories' => $categories]);
     }
 
     /**
@@ -103,7 +103,7 @@ class PpidDocumentController extends Controller
             'user_id' => auth()->id(),
         ]);
 
-        return redirect()->route('admin.ppid-documents.index')
+        return to_route('admin.ppid-documents.index')
             ->with('success', 'Dokumen publik berhasil diunggah ke repositori PPID Desa.');
     }
 
@@ -120,7 +120,7 @@ class PpidDocumentController extends Controller
             'dikecualikan' => 'Informasi Dikecualikan',
         ];
 
-        return view('admin.ppid.documents.edit', compact('ppidDocument', 'documentTypes', 'categories'));
+        return view('admin.ppid.documents.edit', ['ppidDocument' => $ppidDocument, 'documentTypes' => $documentTypes, 'categories' => $categories]);
     }
 
     /**
@@ -165,7 +165,7 @@ class PpidDocumentController extends Controller
 
         $ppidDocument->update($data);
 
-        return redirect()->route('admin.ppid-documents.index')
+        return to_route('admin.ppid-documents.index')
             ->with('success', 'Dokumen publik berhasil diperbarui.');
     }
 
@@ -176,7 +176,7 @@ class PpidDocumentController extends Controller
     {
         $ppidDocument->delete();
 
-        return redirect()->route('admin.ppid-documents.index')
+        return to_route('admin.ppid-documents.index')
             ->with('success', 'Dokumen publik berhasil dihapus dari repositori.');
     }
 }

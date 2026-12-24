@@ -8,8 +8,8 @@ use App\Models\Family;
 use App\Models\Resident;
 use App\Models\ResidentMutation;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Date;
 
 class ResidentAndFamilySeeder extends Seeder
 {
@@ -38,7 +38,7 @@ class ResidentAndFamilySeeder extends Seeder
             'nik' => '3201011508900001',
             'name' => 'Budi Santoso',
             'birth_place' => 'Bogor',
-            'birth_date' => Carbon::create(1990, 8, 15),
+            'birth_date' => Date::create(1990, 8, 15),
             'gender' => 'L',
             'blood_type' => 'O',
             'religion' => 'Islam',
@@ -54,12 +54,12 @@ class ResidentAndFamilySeeder extends Seeder
         ]);
         $family1->update(['head_of_family_id' => $budi->id]);
 
-        $dewi = Resident::create([
+        Resident::create([
             'family_id' => $family1->id,
             'nik' => '3201015204920002',
             'name' => 'Dewi Lestari',
             'birth_place' => 'Bandung',
-            'birth_date' => Carbon::create(1992, 4, 12),
+            'birth_date' => Date::create(1992, 4, 12),
             'gender' => 'P',
             'blood_type' => 'A',
             'religion' => 'Islam',
@@ -73,12 +73,12 @@ class ResidentAndFamilySeeder extends Seeder
             'status' => 'active',
         ]);
 
-        $rizky = Resident::create([
+        Resident::create([
             'family_id' => $family1->id,
             'nik' => '3201011005180003',
             'name' => 'Rizky Pratama',
             'birth_place' => 'Bogor',
-            'birth_date' => Carbon::create(2018, 5, 10),
+            'birth_date' => Date::create(2018, 5, 10),
             'gender' => 'L',
             'blood_type' => 'O',
             'religion' => 'Islam',
@@ -97,7 +97,7 @@ class ResidentAndFamilySeeder extends Seeder
             'nik' => '3201016508220004',
             'name' => 'Anisa Rahmawati',
             'birth_place' => 'Bogor',
-            'birth_date' => Carbon::create(2022, 8, 25),
+            'birth_date' => Date::create(2022, 8, 25),
             'gender' => 'P',
             'blood_type' => 'A',
             'religion' => 'Islam',
@@ -115,7 +115,7 @@ class ResidentAndFamilySeeder extends Seeder
         ResidentMutation::create([
             'resident_id' => $anisa->id,
             'type' => 'birth',
-            'date' => Carbon::create(2022, 8, 25),
+            'date' => Date::create(2022, 8, 25),
             'reason' => 'Kelahiran anak kedua',
             'reference_number' => '472.11/08/DS/2022',
             'created_by' => $adminUser?->id,
@@ -138,7 +138,7 @@ class ResidentAndFamilySeeder extends Seeder
             'nik' => '3201011206700005',
             'name' => 'Joko Widodo Prasetyo',
             'birth_place' => 'Solo',
-            'birth_date' => Carbon::create(1970, 6, 12),
+            'birth_date' => Date::create(1970, 6, 12),
             'gender' => 'L',
             'blood_type' => 'B',
             'religion' => 'Islam',
@@ -153,12 +153,12 @@ class ResidentAndFamilySeeder extends Seeder
         ]);
         $family2->update(['head_of_family_id' => $joko->id]);
 
-        $sri = Resident::create([
+        Resident::create([
             'family_id' => $family2->id,
             'nik' => '3201014510750006',
             'name' => 'Sri Wahyuni',
             'birth_place' => 'Klaten',
-            'birth_date' => Carbon::create(1975, 10, 5),
+            'birth_date' => Date::create(1975, 10, 5),
             'gender' => 'P',
             'blood_type' => 'B',
             'religion' => 'Islam',
@@ -172,12 +172,12 @@ class ResidentAndFamilySeeder extends Seeder
             'status' => 'active',
         ]);
 
-        $bayu = Resident::create([
+        Resident::create([
             'family_id' => $family2->id,
             'nik' => '3201012301010007',
             'name' => 'Bayu Nugroho',
             'birth_place' => 'Bogor',
-            'birth_date' => Carbon::create(2001, 1, 23),
+            'birth_date' => Date::create(2001, 1, 23),
             'gender' => 'L',
             'blood_type' => 'B',
             'religion' => 'Islam',
@@ -208,7 +208,7 @@ class ResidentAndFamilySeeder extends Seeder
             'nik' => '3201010403820008',
             'name' => 'Ujang Suryana',
             'birth_place' => 'Bogor',
-            'birth_date' => Carbon::create(1982, 3, 4),
+            'birth_date' => Date::create(1982, 3, 4),
             'gender' => 'L',
             'blood_type' => 'O',
             'religion' => 'Islam',
@@ -223,12 +223,12 @@ class ResidentAndFamilySeeder extends Seeder
         ]);
         $family3->update(['head_of_family_id' => $ujang->id]);
 
-        $eti = Resident::create([
+        Resident::create([
             'family_id' => $family3->id,
             'nik' => '3201015607850009',
             'name' => 'Eti Sumiati',
             'birth_place' => 'Bogor',
-            'birth_date' => Carbon::create(1985, 7, 16),
+            'birth_date' => Date::create(1985, 7, 16),
             'gender' => 'P',
             'blood_type' => 'O',
             'religion' => 'Islam',
@@ -242,12 +242,12 @@ class ResidentAndFamilySeeder extends Seeder
             'status' => 'active',
         ]);
 
-        $diki = Resident::create([
+        Resident::create([
             'family_id' => $family3->id,
             'nik' => '3201011809120010',
             'name' => 'Diki Wahyudi',
             'birth_place' => 'Bogor',
-            'birth_date' => Carbon::create(2012, 9, 18),
+            'birth_date' => Date::create(2012, 9, 18),
             'gender' => 'L',
             'blood_type' => 'O',
             'religion' => 'Islam',
@@ -262,12 +262,12 @@ class ResidentAndFamilySeeder extends Seeder
         ]);
 
         // Nenek Lansia di keluarga 3
-        $makIjah = Resident::create([
+        Resident::create([
             'family_id' => $family3->id,
             'nik' => '3201016101480011',
             'name' => 'Mak Ijah',
             'birth_place' => 'Bogor',
-            'birth_date' => Carbon::create(1948, 1, 21),
+            'birth_date' => Date::create(1948, 1, 21),
             'gender' => 'P',
             'blood_type' => 'A',
             'religion' => 'Islam',
@@ -298,7 +298,7 @@ class ResidentAndFamilySeeder extends Seeder
             'nik' => '3201011402650012',
             'name' => 'Hendra Gunawan',
             'birth_place' => 'Jakarta',
-            'birth_date' => Carbon::create(1965, 2, 14),
+            'birth_date' => Date::create(1965, 2, 14),
             'gender' => 'L',
             'blood_type' => 'AB',
             'religion' => 'Kristen',
@@ -316,7 +316,7 @@ class ResidentAndFamilySeeder extends Seeder
         ResidentMutation::create([
             'resident_id' => $hendra->id,
             'type' => 'death',
-            'date' => Carbon::now()->subMonths(1),
+            'date' => Date::now()->subMonths(1),
             'reason' => 'Sakit menua di RSUD',
             'notes' => 'Meninggal dunia di RSUD dan dimakamkan di TPU Desa',
             'reference_number' => '474.3/12/DS/2026',
@@ -328,7 +328,7 @@ class ResidentAndFamilySeeder extends Seeder
             'nik' => '3201012807950013',
             'name' => 'Kevin Gunawan',
             'birth_place' => 'Jakarta',
-            'birth_date' => Carbon::create(1995, 7, 28),
+            'birth_date' => Date::create(1995, 7, 28),
             'gender' => 'L',
             'blood_type' => 'AB',
             'religion' => 'Kristen',
@@ -346,7 +346,7 @@ class ResidentAndFamilySeeder extends Seeder
         ResidentMutation::create([
             'resident_id' => $kevin->id,
             'type' => 'moved_out',
-            'date' => Carbon::now()->subWeeks(2),
+            'date' => Date::now()->subWeeks(2),
             'reason' => 'Pindah kerja ke Jakarta Selatan',
             'notes' => 'Pindah domisili ke Kec. Kebayoran Baru, Jakarta Selatan',
             'reference_number' => '475.1/02/DS/2026',

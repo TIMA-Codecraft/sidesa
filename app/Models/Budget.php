@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Traits\Auditable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -30,10 +31,6 @@ class Budget extends Model
         'description',
     ];
 
-    protected $casts = [
-        'year' => 'integer',
-    ];
-
     public function items(): HasMany
     {
         return $this->hasMany(BudgetItem::class)->orderBy('sort_order')->orderBy('id');
@@ -54,37 +51,38 @@ class Budget extends Model
         return $this->items()->where('type', BudgetItem::TYPE_FINANCING);
     }
 
-    public function scopePublished(Builder $query): Builder
+    #[Scope]
+    protected function published(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_PUBLISHED);
     }
 
-    public function getTotalBudgetedRevenueAttribute(): int
+    protected function getTotalBudgetedRevenueAttribute(): int
     {
         return (int) $this->items->where('type', BudgetItem::TYPE_REVENUE)->sum('budgeted_amount');
     }
 
-    public function getTotalRealizedRevenueAttribute(): int
+    protected function getTotalRealizedRevenueAttribute(): int
     {
         return (int) $this->items->where('type', BudgetItem::TYPE_REVENUE)->sum('realized_amount');
     }
 
-    public function getTotalBudgetedExpenditureAttribute(): int
+    protected function getTotalBudgetedExpenditureAttribute(): int
     {
         return (int) $this->items->where('type', BudgetItem::TYPE_EXPENDITURE)->sum('budgeted_amount');
     }
 
-    public function getTotalRealizedExpenditureAttribute(): int
+    protected function getTotalRealizedExpenditureAttribute(): int
     {
         return (int) $this->items->where('type', BudgetItem::TYPE_EXPENDITURE)->sum('realized_amount');
     }
 
-    public function getTotalBudgetedFinancingAttribute(): int
+    protected function getTotalBudgetedFinancingAttribute(): int
     {
         return (int) $this->items->where('type', BudgetItem::TYPE_FINANCING)->sum('budgeted_amount');
     }
 
-    public function getTotalRealizedFinancingAttribute(): int
+    protected function getTotalRealizedFinancingAttribute(): int
     {
         return (int) $this->items->where('type', BudgetItem::TYPE_FINANCING)->sum('realized_amount');
     }
@@ -96,9 +94,9 @@ class Budget extends Model
      *
      * @return Collection<int, BudgetItem>
      */
-    public function getFinancingReceiptsAttribute(): Collection
+    protected function getFinancingReceiptsAttribute(): Collection
     {
-        return $this->items->filter(fn (BudgetItem $item) => $item->isFinancingReceipt())->values();
+        return $this->items->filter(fn (BudgetItem $item): bool => $item->isFinancingReceipt())->values();
     }
 
     /**
@@ -106,27 +104,27 @@ class Budget extends Model
      *
      * @return Collection<int, BudgetItem>
      */
-    public function getFinancingExpendituresAttribute(): Collection
+    protected function getFinancingExpendituresAttribute(): Collection
     {
-        return $this->items->filter(fn (BudgetItem $item) => $item->isFinancingExpenditure())->values();
+        return $this->items->filter(fn (BudgetItem $item): bool => $item->isFinancingExpenditure())->values();
     }
 
-    public function getTotalBudgetedFinancingReceiptAttribute(): int
+    protected function getTotalBudgetedFinancingReceiptAttribute(): int
     {
         return (int) $this->financing_receipts->sum('budgeted_amount');
     }
 
-    public function getTotalRealizedFinancingReceiptAttribute(): int
+    protected function getTotalRealizedFinancingReceiptAttribute(): int
     {
         return (int) $this->financing_receipts->sum('realized_amount');
     }
 
-    public function getTotalBudgetedFinancingExpenditureAttribute(): int
+    protected function getTotalBudgetedFinancingExpenditureAttribute(): int
     {
         return (int) $this->financing_expenditures->sum('budgeted_amount');
     }
 
-    public function getTotalRealizedFinancingExpenditureAttribute(): int
+    protected function getTotalRealizedFinancingExpenditureAttribute(): int
     {
         return (int) $this->financing_expenditures->sum('realized_amount');
     }
@@ -134,22 +132,22 @@ class Budget extends Model
     /**
      * Pembiayaan Netto = Penerimaan Pembiayaan - Pengeluaran Pembiayaan.
      */
-    public function getNetFinancingBudgetedAttribute(): int
+    protected function getNetFinancingBudgetedAttribute(): int
     {
         return $this->total_budgeted_financing_receipt - $this->total_budgeted_financing_expenditure;
     }
 
-    public function getNetFinancingRealizedAttribute(): int
+    protected function getNetFinancingRealizedAttribute(): int
     {
         return $this->total_realized_financing_receipt - $this->total_realized_financing_expenditure;
     }
 
-    public function getSurplusDeficitBudgetedAttribute(): int
+    protected function getSurplusDeficitBudgetedAttribute(): int
     {
         return $this->total_budgeted_revenue - $this->total_budgeted_expenditure;
     }
 
-    public function getSurplusDeficitRealizedAttribute(): int
+    protected function getSurplusDeficitRealizedAttribute(): int
     {
         return $this->total_realized_revenue - $this->total_realized_expenditure;
     }
@@ -157,17 +155,17 @@ class Budget extends Model
     /**
      * Sisa Lebih Pembiayaan Anggaran (SiLPA) Akhir Tahun = Surplus/Defisit + Pembiayaan Netto.
      */
-    public function getSilpaBudgetedAttribute(): int
+    protected function getSilpaBudgetedAttribute(): int
     {
         return $this->surplus_deficit_budgeted + $this->net_financing_budgeted;
     }
 
-    public function getSilpaRealizedAttribute(): int
+    protected function getSilpaRealizedAttribute(): int
     {
         return $this->surplus_deficit_realized + $this->net_financing_realized;
     }
 
-    public function getRevenueRealizationPercentageAttribute(): float
+    protected function getRevenueRealizationPercentageAttribute(): float
     {
         if ($this->total_budgeted_revenue === 0) {
             return 0.0;
@@ -176,7 +174,7 @@ class Budget extends Model
         return round(($this->total_realized_revenue / $this->total_budgeted_revenue) * 100, 1);
     }
 
-    public function getExpenditureRealizationPercentageAttribute(): float
+    protected function getExpenditureRealizationPercentageAttribute(): float
     {
         if ($this->total_budgeted_expenditure === 0) {
             return 0.0;
@@ -190,16 +188,14 @@ class Budget extends Model
      *
      * @return array<string, array{code: string, name: string, short_name: string, icon: string, color: string, budgeted: int, realized: int, percentage: float, items: Collection<int, BudgetItem>}>
      */
-    public function getExpendituresByStandardFieldsAttribute(): array
+    protected function getExpendituresByStandardFieldsAttribute(): array
     {
         $fields = BudgetItem::EXPENDITURE_FIELDS;
         $result = [];
 
         foreach ($fields as $key => $meta) {
-            $matchedItems = $this->items->filter(function (BudgetItem $item) use ($key, $meta) {
-                return $item->type === BudgetItem::TYPE_EXPENDITURE &&
-                    (($item->sub_type === $key) || ($item->expenditure_field_info !== null && $item->expenditure_field_info['code'] === $meta['code']));
-            })->values();
+            $matchedItems = $this->items->filter(fn (BudgetItem $item): bool => $item->type === BudgetItem::TYPE_EXPENDITURE &&
+                (($item->sub_type === $key) || ($item->expenditure_field_info !== null && $item->expenditure_field_info['code'] === $meta['code'])))->values();
 
             $budgeted = (int) $matchedItems->sum('budgeted_amount');
             $realized = (int) $matchedItems->sum('realized_amount');
@@ -214,5 +210,12 @@ class Budget extends Model
         }
 
         return $result;
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'year' => 'integer',
+        ];
     }
 }
