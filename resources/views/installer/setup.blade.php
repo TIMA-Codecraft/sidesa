@@ -56,7 +56,7 @@
 
         if (this.provinceCode) {
             this.loadingRegencies = true;
-            fetch('{{ route('installer.wilayah.regencies', '') }}/' + this.provinceCode)
+            fetch('{{ route('installer.wilayah.regencies', '__CODE__') }}'.replace('__CODE__', encodeURIComponent(this.provinceCode)))
                 .then(res => res.json())
                 .then(json => {
                     this.regencies = json.data || [];
@@ -85,7 +85,7 @@
 
         if (this.regencyCode) {
             this.loadingDistricts = true;
-            fetch('{{ route('installer.wilayah.districts', '') }}/' + this.regencyCode)
+            fetch('{{ route('installer.wilayah.districts', '__CODE__') }}'.replace('__CODE__', encodeURIComponent(this.regencyCode)))
                 .then(res => res.json())
                 .then(json => {
                     this.districts = json.data || [];
@@ -111,7 +111,7 @@
 
         if (this.subdistrictCode) {
             this.loadingVillages = true;
-            fetch('{{ route('installer.wilayah.villages', '') }}/' + this.subdistrictCode)
+            fetch('{{ route('installer.wilayah.villages', '__CODE__') }}'.replace('__CODE__', encodeURIComponent(this.subdistrictCode)))
                 .then(res => res.json())
                 .then(json => {
                     this.villages = json.data || [];
