@@ -14,7 +14,7 @@ http://localhost:8000/install
 
 | Tahap | Rute | Fungsi |
 | --- | --- | --- |
-| 1. Pemeriksaan | `/install` | Cek versi PHP (min. `8.1.0`), ekstensi wajib, dan kesiapan direktori `storage/` + `bootstrap/cache` (lihat `config/installer.php`). |
+| 1. Pemeriksaan | `/install` | Cek versi PHP (min. `8.2.0`), ekstensi wajib, dan kesiapan direktori `storage/` + `bootstrap/cache` (lihat `config/installer.php`). |
 | 2. Database | `/install/database` | Form kredensial DB + tombol uji koneksi (`testDatabaseConnection`). |
 | 3. Setup Desa | `/install/setup` | Identitas desa, hierarki wilayah (Provinsi → Kabupaten → Kecamatan → Desa) via API Wilayah Kemendagri, akun Super Administrator utama, zona waktu (WIB/WITA/WIT dengan deteksi otomatis provinsi), alamat lengkap kantor desa, kode pos, telepon/WA, email resmi desa, serta opsi muat data contoh/demo. |
 | 4. Proses | `/install/process` | Menulis `.env` (`updateEnvironment` termasuk `APP_TIMEZONE`), `key:generate`, `migrate`, lalu menjalankan seeder inti: `RoleAndPermissionSeeder`, `SettingSeeder`, `LetterTemplateSeeder`, `MenuSeeder`. |

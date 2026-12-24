@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'min_php_version' => '8.1.0',
+    'min_php_version' => '8.2.0',
 
     'required_extensions' => [
         'pdo_mysql' => 'Driver Database MySQL PDO',

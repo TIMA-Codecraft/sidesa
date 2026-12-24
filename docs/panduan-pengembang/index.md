@@ -6,7 +6,7 @@ Bagian ini ditujukan untuk developer yang ingin **menginstal, mengembangkan, dan
 
 | Komponen | Versi |
 | --- | --- |
-| PHP | >= 8.1 (ekstensi: `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `curl`, `fileinfo`, `gd`, `zip`, `bcmath`) |
+| PHP | >= 8.2 (ekstensi: `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `curl`, `fileinfo`, `gd`, `zip`, `bcmath`) |
 | Composer | >= 2.x |
 | Node.js & npm | Node 18+ (dipakai untuk build asset & dokumentasi) |
 | Database | MySQL 8.0+ / MariaDB |

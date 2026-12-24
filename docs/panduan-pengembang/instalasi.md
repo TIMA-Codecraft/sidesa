@@ -3,7 +3,7 @@
 SiDesa dapat dijalankan dengan dua cara: **native (lokal)** atau **Docker Compose**.
 
 ::: info Versi
-Berdasarkan `composer.json`: PHP `^8.1` dan Laravel `^10.10`. Pastikan Anda berada di branch `develop`.
+Berdasarkan `composer.json`: PHP `^8.2` dan Laravel `^10.10`. Pastikan Anda berada di branch `develop`.
 :::
 
 ---

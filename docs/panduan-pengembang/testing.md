@@ -52,7 +52,7 @@ DB_PASSWORD=password
 
 Workflow: `.github/workflows/ci.yml` — berjalan pada `push`/`pull_request` ke branch `develop`.
 
-- **Matriks PHP:** 8.1, 8.2, 8.3, 8.4, 8.5
+- **Matriks PHP:** 8.2, 8.3, 8.4, 8.5
 - **Service:** MySQL 8.0 (health check otomatis)
 - **Langkah:** composer install → npm build → `key:generate` → `migrate --seed` → `php artisan test`
 
