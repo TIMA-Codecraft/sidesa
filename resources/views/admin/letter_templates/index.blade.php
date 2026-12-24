@@ -88,7 +88,7 @@
             </table>
         </div>
 
-        @if($templates->hasPages())
+        @if($templates->total() > 0)
             <div class="p-4 border-t border-slate-100 bg-slate-50">
                 {{ $templates->links() }}
             </div>

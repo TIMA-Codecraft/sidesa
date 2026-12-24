@@ -39,7 +39,8 @@ class PageController extends Controller
             });
         }
 
-        $pages = $query->paginate(15)->withQueryString();
+        $perPage = $this->resolvePerPage($request, 15);
+        $pages = $query->paginate($perPage)->withQueryString();
 
         $counts = [
             'all' => Content::pages()->count(),

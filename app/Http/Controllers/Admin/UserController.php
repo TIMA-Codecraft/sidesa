@@ -29,7 +29,8 @@ class UserController extends Controller
             ->role($roleFilter)
             ->status($statusFilter);
 
-        $users = $query->latest()->paginate(15)->withQueryString();
+        $perPage = $this->resolvePerPage($request, 15);
+        $users = $query->latest()->paginate($perPage)->withQueryString();
 
         // Statistik ringkasan akun pengguna
         $stats = [

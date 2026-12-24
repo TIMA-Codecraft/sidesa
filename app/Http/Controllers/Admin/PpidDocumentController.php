@@ -30,7 +30,7 @@ class PpidDocumentController extends Controller
             ->documentType($documentType)
             ->year($year)
             ->latest('id')
-            ->paginate(15)
+            ->paginate($this->resolvePerPage($request, 15))
             ->withQueryString();
 
         $documentTypes = ['RPJMDes', 'RKPDes', 'LPPD', 'LKPPD', 'APBDes', 'Perdes', 'SK Kades', 'Lainnya'];

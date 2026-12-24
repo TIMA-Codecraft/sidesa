@@ -65,9 +65,9 @@
     </div>
 
     <!-- Pagination -->
-    @if($articles->hasPages())
+    @if($articles->total() > 0)
         <div class="mt-12">
-            {{ $articles->links() }}
+            {{ $articles->links('themes.default.partials.pagination') }}
         </div>
     @endif
 </div>

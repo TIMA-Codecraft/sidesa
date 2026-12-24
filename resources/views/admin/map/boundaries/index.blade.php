@@ -383,7 +383,7 @@
             </table>
         </div>
 
-        @if($boundaries->hasPages())
+        @if($boundaries->total() > 0)
             <div class="p-4 bg-white border-t border-slate-100">
                 {{ $boundaries->links() }}
             </div>

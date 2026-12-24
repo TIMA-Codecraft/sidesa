@@ -52,7 +52,8 @@ class LetterRequestController extends Controller
             });
         }
 
-        $requests = $query->paginate(15)->withQueryString();
+        $perPage = $this->resolvePerPage($request, 15);
+        $requests = $query->paginate($perPage)->withQueryString();
         $templates = LetterTemplate::where('is_active', true)->orderBy('name')->get();
 
         // Hitung counter status untuk tab/badge

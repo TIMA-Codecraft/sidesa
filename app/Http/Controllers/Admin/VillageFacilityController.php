@@ -41,7 +41,8 @@ class VillageFacilityController extends Controller
             $query->where('is_village_asset', (bool) $isVillageAsset);
         }
 
-        $facilities = $query->latest()->paginate(12)->withQueryString();
+        $perPage = $this->resolvePerPage($request, 12, [12, 24, 36, 48]);
+        $facilities = $query->latest()->paginate($perPage)->withQueryString();
         $categories = VillageFacility::getCategories();
         $kibMetas = VillageFacility::getKibMetas();
         $ownershipStatuses = VillageFacility::getOwnershipStatuses();

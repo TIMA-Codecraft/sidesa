@@ -33,7 +33,8 @@ class CategoryController extends Controller
             $query->where('type', $type);
         }
 
-        $categories = $query->paginate(20)->withQueryString();
+        $perPage = $this->resolvePerPage($request, 20, [10, 20, 50, 100]);
+        $categories = $query->paginate($perPage)->withQueryString();
 
         $counts = [
             'all' => Category::count(),

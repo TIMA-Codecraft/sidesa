@@ -64,9 +64,9 @@
         @endforelse
     </div>
 
-    @if($articles->hasPages())
+    @if($articles->total() > 0)
         <div class="mt-12">
-            {{ $articles->links() }}
+            {{ $articles->links('themes.emerald.partials.pagination') }}
         </div>
     @endif
 </div>

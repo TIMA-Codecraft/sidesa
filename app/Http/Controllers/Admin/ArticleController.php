@@ -52,7 +52,8 @@ class ArticleController extends Controller
             });
         }
 
-        $articles = $query->paginate(15)->withQueryString();
+        $perPage = $this->resolvePerPage($request, 15);
+        $articles = $query->paginate($perPage)->withQueryString();
         $categories = Category::categories()->orderBy('name')->get();
 
         $counts = [

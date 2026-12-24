@@ -206,7 +206,7 @@
             </table>
         </div>
 
-        @if($users->hasPages())
+        @if($users->total() > 0)
             <div class="p-4 bg-white border-t border-slate-100">
                 {{ $users->links() }}
             </div>

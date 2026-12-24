@@ -25,7 +25,7 @@ class PpidRequestController extends Controller
             ->search($keyword)
             ->status($status)
             ->latest('id')
-            ->paginate(15)
+            ->paginate($this->resolvePerPage($request, 15))
             ->withQueryString();
 
         $counts = [

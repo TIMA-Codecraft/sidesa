@@ -43,8 +43,9 @@ class FamilyController extends Controller
             }
         }
 
+        $perPage = $this->resolvePerPage($request, 15);
         $families = $query->latest()
-            ->paginate(15)
+            ->paginate($perPage)
             ->withQueryString();
 
         $hamlets = Family::select('hamlet')->whereNotNull('hamlet')->distinct()->pluck('hamlet');

@@ -112,7 +112,7 @@
             </table>
         </div>
 
-        @if($auditLogs->hasPages())
+        @if($auditLogs->total() > 0)
             <div class="p-4 border-t border-slate-100 bg-slate-50">
                 {{ $auditLogs->links() }}
             </div>

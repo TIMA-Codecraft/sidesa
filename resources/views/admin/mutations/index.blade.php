@@ -112,7 +112,7 @@
             </table>
         </div>
 
-        @if($mutations->hasPages())
+        @if($mutations->total() > 0)
         <div class="p-4 border-t border-slate-100">
             {{ $mutations->links() }}
         </div>

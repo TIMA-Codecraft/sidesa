@@ -534,7 +534,7 @@
                 </div>
             </div>
 
-            @if($facilities->hasPages())
+            @if($facilities->total() > 0)
                 <div class="p-4 bg-white rounded-2xl border border-slate-200">
                     {{ $facilities->links() }}
                 </div>

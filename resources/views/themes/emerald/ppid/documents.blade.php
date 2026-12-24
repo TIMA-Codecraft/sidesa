@@ -78,7 +78,7 @@
     </div>
 
     <div class="pt-4">
-        {{ $documents->links() }}
+        {{ $documents->links('themes.emerald.partials.pagination') }}
     </div>
 </div>
 @endsection

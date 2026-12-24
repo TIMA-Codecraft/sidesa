@@ -18,11 +18,13 @@ class LetterTemplateController extends Controller
     /**
      * Menampilkan daftar template surat.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
+        $perPage = $this->resolvePerPage($request, 15);
         $templates = LetterTemplate::withCount('requests')
             ->orderBy('name')
-            ->paginate(15);
+            ->paginate($perPage)
+            ->withQueryString();
 
         return view('admin.letter_templates.index', compact('templates'));
     }

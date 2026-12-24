@@ -43,7 +43,8 @@ class ArticleController extends Controller
             });
         }
 
-        $articles = $query->paginate(9)->withQueryString();
+        $perPage = $this->resolvePerPage($request, 9, [9, 18, 27, 36]);
+        $articles = $query->paginate($perPage)->withQueryString();
 
         $categories = Category::categories()
             ->withCount(['contents' => function ($q) {
@@ -103,10 +104,11 @@ class ArticleController extends Controller
     /**
      * Tampilkan artikel berdasarkan kategori tertentu.
      */
-    public function category(string $slug): View
+    public function category(Request $request, string $slug): View
     {
         $currentCategory = Category::where('slug', $slug)->firstOrFail();
 
+        $perPage = $this->resolvePerPage($request, 9, [9, 18, 27, 36]);
         $articles = Content::posts()
             ->published()
             ->with(['author', 'categories'])
@@ -114,7 +116,7 @@ class ArticleController extends Controller
                 $q->where('categories.id', $currentCategory->id);
             })
             ->orderByDesc('published_at')
-            ->paginate(9)
+            ->paginate($perPage)
             ->withQueryString();
 
         $categories = Category::categories()
@@ -139,13 +141,15 @@ class ArticleController extends Controller
     /**
      * Tampilkan daftar pengumuman resmi desa.
      */
-    public function announcements(): View
+    public function announcements(Request $request): View
     {
+        $perPage = $this->resolvePerPage($request, 9, [9, 18, 27, 36]);
         $articles = Content::announcements()
             ->published()
             ->with(['author', 'categories'])
             ->orderByDesc('published_at')
-            ->paginate(9);
+            ->paginate($perPage)
+            ->withQueryString();
 
         $categories = Category::categories()
             ->withCount(['contents' => function ($q) {

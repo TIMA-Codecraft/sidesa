@@ -36,7 +36,8 @@ class GalleryController extends Controller
             });
         }
 
-        $galleries = $query->paginate(12)->withQueryString();
+        $perPage = $this->resolvePerPage($request, 12, [12, 24, 36, 48]);
+        $galleries = $query->paginate($perPage)->withQueryString();
 
         return view('admin.galleries.index', compact('galleries', 'keyword'));
     }
