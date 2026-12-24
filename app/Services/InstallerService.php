@@ -55,7 +55,7 @@ class InstallerService
      */
     public function checkRequirements(): array
     {
-        $minPhp = (string) config('installer.min_php_version', '8.1.0');
+        $minPhp = (string) config('installer.min_php_version', '8.2.0');
         $currentPhp = PHP_VERSION;
         $phpPassed = version_compare($currentPhp, $minPhp, '>=');
 
