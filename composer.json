@@ -37,7 +37,7 @@
         "laravel/sail": "^1.18",
         "mockery/mockery": "^1.4.4",
         "nunomaduro/collision": "^8.1",
-        "phpunit/phpunit": "^11.0",
+        "phpunit/phpunit": "^13.5",
         "rector/rector": "^2.9"
     },
     "autoload": {
