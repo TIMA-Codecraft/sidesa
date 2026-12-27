@@ -24,7 +24,7 @@
         "guzzlehttp/guzzle": "^7.8",
         "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.0",
-        "laravel/tinker": "^2.8",
+        "laravel/tinker": "^3.2",
         "simplesoftwareio/simple-qrcode": "^4.2",
         "ttpryg/audit-engine": "^2.0",
         "ttpryg/auth-user": "^2.0",
